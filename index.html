@@ -121,7 +121,7 @@
       28% { opacity:0 }
       100% { opacity:0 }
     }
-    .share-button { position:fixed; right:18px; bottom:18px; z-index:5; min-height:42px; padding:10px 15px; border:1px solid rgba(255,255,255,.5); border-radius:999px; background:rgba(255,255,255,.72); color:#20211f; box-shadow:0 8px 24px rgba(32,33,31,.16); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); cursor:pointer; }
+    .share-button { position:fixed; right:18px; bottom:18px; z-index:13; min-height:42px; padding:10px 15px; border:1px solid rgba(255,255,255,.5); border-radius:999px; background:rgba(255,255,255,.72); color:#20211f; box-shadow:0 8px 24px rgba(32,33,31,.16); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); cursor:pointer; }
     .share-dialog { width:min(360px,calc(100vw - 32px)); border:0; border-radius:24px; padding:18px; background:rgba(250,250,248,.94); color:#20211f; box-shadow:0 20px 60px rgba(32,33,31,.28); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
     .share-dialog::backdrop { background:rgba(20,24,28,.38); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
     .share-dialog h2 { margin:0 0 12px; font-size:20px; }
@@ -210,9 +210,71 @@
     .playback-options button[aria-pressed="true"] { border-color:transparent; background:var(--song-accent,var(--accent)); color:var(--play-ink); }
     .lyrics-mode-control { display:flex; justify-content:center; align-items:center; gap:9px; margin:0 0 6px; padding:7px 10px; border:1px solid var(--lyrics-border); border-radius:12px; background:var(--lyrics-glass); color:var(--lyrics-ink); font-size:12px; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
     .lyrics-mode-control label { font-weight:650; }
-    .lyrics-mode-control select { width:100%; min-height:32px; border:1px solid var(--lyrics-border); border-radius:8px; padding:4px 26px 4px 9px; background:var(--lyrics-control-glass); color:var(--lyrics-ink); font:inherit; font-weight:600; }
+    .lyrics-mode-control select { flex:1; min-width:0; width:auto; min-height:32px; border:1px solid var(--lyrics-border); border-radius:8px; padding:4px 26px 4px 9px; background:var(--lyrics-control-glass); color:var(--lyrics-ink); font:inherit; font-weight:600; }
     .lyrics-mode-control option { background:#f8f9f6; color:#20211f; }
-    .lyrics-panel { position:fixed; z-index:6; width:min(360px,calc(100vw - 32px)); min-width:240px; min-height:140px; max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:auto; padding:16px 14px 34px; border:1px solid var(--lyrics-border); border-radius:16px; background:var(--lyrics-glass); color:var(--lyrics-ink); cursor:grab; touch-action:none; box-shadow:0 12px 36px rgba(20,24,20,.24); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    .lyrics-pop-up-toggle { flex:0 0 auto; min-height:32px; padding:4px 9px; border:1px solid var(--lyrics-border); border-radius:8px; background:var(--lyrics-control-glass); color:var(--lyrics-ink); font:inherit; font-weight:650; }
+    .lyrics-pop-up-toggle[aria-pressed="true"] { border-color:transparent; background:var(--song-accent,var(--accent)); color:var(--play-ink); }
+    .lyrics-pop-up-toggle:disabled { cursor:not-allowed; opacity:.55; }
+    #lyricPopUpLayer { position:fixed; inset:0; z-index:12; overflow:hidden; pointer-events:none; }
+    .background-lyric-stage { position:absolute; inset:0; opacity:1; transition:opacity .3s linear; animation:backgroundLyricEnter .3s ease-out; }
+    .background-lyric-label { position:absolute; top:14px; left:50%; color:rgba(255,255,255,.72); font-size:10px; font-weight:750; letter-spacing:.2em; text-shadow:0 2px 6px rgba(0,0,0,.9); transform:translateX(-50%); }
+    .background-lyric-line { position:absolute; top:50%; left:50%; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; align-items:baseline; gap:clamp(12px,1.8vw,22px) clamp(20px,3vw,40px); width:min(92vw,1200px); max-height:74vh; overflow:visible; color:#fff; font-size:clamp(22px,4.2vw,56px); font-weight:850; line-height:1.22; text-align:center; text-shadow:0 3px 12px rgba(0,0,0,.58),0 0 20px rgba(0,0,0,.22); transform:translate(-50%,-50%); }
+    .background-lyric-stage.side-lyric-stage .background-lyric-label { top:40px; }
+    .background-lyric-stage.side-lyric-stage .background-lyric-line { top:75%; font-size:clamp(18px,3.2vw,42px); }
+    .background-lyric-word-group { position:relative; display:inline-flex; align-items:baseline; column-gap:1px; white-space:nowrap; transform:translate(var(--background-group-offset-x,0px),var(--background-group-offset-y,0px)) scale(var(--background-word-scale,1)); transform-origin:center; transition:transform .26s ease-out; }
+    .background-lyric-word-group.spoken { animation:backgroundLyricGroupPop .62s cubic-bezier(.22,.75,.25,1) both,backgroundLyricGroupFloat 3.6s ease-in-out infinite; animation-delay:0s,var(--background-word-idle-delay,0s); }
+    .background-lyric-word { position:relative; display:inline-block; visibility:hidden; opacity:0; color:color-mix(in srgb,var(--song-accent,#76d5ff) 42%,var(--play-ink,#fff) 58%); white-space:nowrap; transform:translateY(0) scale(1); transform-origin:center; transition:color .18s ease,opacity .18s ease,text-shadow .18s ease; }
+    .background-lyric-word.spoken { visibility:visible; opacity:.9; animation:backgroundLyricWordPop .36s ease-out both; }
+    .background-lyric-word-glyph { display:inline-block; }
+    .background-lyric-word.spoken .background-lyric-word-glyph { animation:backgroundLyricWordColor 3.6s ease-in-out infinite; animation-delay:var(--background-word-idle-delay,0s); }
+    .background-lyric-word.current { color:color-mix(in srgb,var(--song-accent-secondary,var(--song-accent,#d5f4ff)) 52%,var(--play-ink,#fff) 48%); opacity:1; }
+    .background-lyric-word.current .background-lyric-word-glyph { text-shadow:0 3px 10px rgba(0,0,0,.52),0 0 22px color-mix(in srgb,var(--song-accent-secondary,var(--song-accent,#76d5ff)) 62%,transparent); }
+    #lyricPopUpLayer:not(.lyric-word-motion-off) .background-lyric-word.current .background-lyric-word-glyph { animation:backgroundLyricWordColor 3.6s ease-in-out infinite,backgroundLyricHeartCrack .42s ease-out; }
+    #lyricPopUpLayer.lyric-word-motion-off .background-lyric-word-group,
+    #lyricPopUpLayer.lyric-word-motion-off .background-lyric-word,
+    #lyricPopUpLayer.lyric-word-motion-off .background-lyric-word-glyph { animation:none !important; }
+    #lyricPopUpLayer.lyric-word-motion-off .background-lyric-word-group { transition:none; }
+    .background-lyric-symbol { position:absolute; top:.3em; right:-.8em; z-index:1; display:block; width:clamp(18px,.56em,32px); aspect-ratio:1; color:color-mix(in srgb,var(--song-accent-secondary,var(--song-accent,#76d5ff)) 48%,var(--play-ink,#fff) 52%); opacity:0; pointer-events:none; transform:translateY(4px) scale(.72) rotate(-10deg); filter:drop-shadow(0 2px 5px rgba(0,0,0,.48)) drop-shadow(0 0 4px currentColor); transition:opacity .24s ease,transform .28s cubic-bezier(.22,.75,.25,1); }
+    .background-lyric-symbol.heart-lyric-symbol { top:-1.55em; right:-1.15em; width:clamp(34px,1.1em,60px); color:var(--song-accent-secondary,var(--song-accent,#76d5ff)); filter:drop-shadow(0 3px 7px rgba(0,0,0,.62)) drop-shadow(0 0 7px currentColor); }
+    .background-lyric-symbol.visible { opacity:1; transform:translateY(0) scale(1) rotate(0); }
+    .background-lyric-symbol svg { display:block; width:100%; height:100%; fill:currentColor; }
+    .background-lyric-symbol.clickable-heart { cursor:pointer; touch-action:manipulation; }
+    .background-lyric-symbol.clickable-heart.visible { pointer-events:auto; }
+    .background-lyric-symbol.clickable-heart:focus-visible { outline:2px solid rgba(255,255,255,.96); outline-offset:4px; border-radius:50%; }
+    .background-lyric-heart-shape { stroke:rgba(255,255,255,.96); stroke-width:1.25; stroke-linejoin:round; paint-order:stroke; }
+    .background-lyric-heart-crack { fill:none; stroke:rgba(255,255,255,.96); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; opacity:0; transition:opacity .14s ease; }
+    .background-lyric-symbol.cracked svg { animation:backgroundLyricHeartCrack .42s ease-out; }
+    .background-lyric-symbol.cracked .background-lyric-heart-crack { opacity:1; }
+    .background-lyric-heart-burst { position:absolute; inset:0; z-index:2; pointer-events:none; }
+    .background-lyric-heart-spark { position:absolute; top:50%; left:50%; color:currentColor; font-size:14px; line-height:1; opacity:0; text-shadow:0 2px 5px rgba(0,0,0,.62); }
+    .background-lyric-symbol.cracked .heart-spark-one { --heart-burst-x:-26px; --heart-burst-y:-26px; animation:backgroundLyricHeartBurst .72s ease-out .02s both; }
+    .background-lyric-symbol.cracked .heart-spark-two { --heart-burst-x:0px; --heart-burst-y:-38px; animation:backgroundLyricHeartBurst .72s ease-out .08s both; }
+    .background-lyric-symbol.cracked .heart-spark-three { --heart-burst-x:26px; --heart-burst-y:-24px; animation:backgroundLyricHeartBurst .72s ease-out .14s both; }
+    #closedUmbrella { position:fixed; z-index:9; display:block; width:clamp(72px,8vw,100px); aspect-ratio:1 / 2; padding:0; border:0; background:transparent; color:#443858; opacity:0; pointer-events:auto; cursor:pointer; touch-action:manipulation; transform:translate(-25%,-83%) scale(.45) rotate(-9deg); transform-origin:25% 83%; filter:drop-shadow(0 6px 12px rgba(0,0,0,.38)); transition:opacity .24s ease,transform .42s cubic-bezier(.22,1,.36,1),width .28s ease; }
+    #closedUmbrella.visible { opacity:1; transform:translate(-25%,-83%) scale(1) rotate(0); animation:umbrellaWindSway 3.2s ease-in-out infinite; }
+    #closedUmbrella svg { display:block; width:100%; height:100%; overflow:visible; }
+    #closedUmbrella .umbrella-open { display:none; }
+    #closedUmbrella.open { width:clamp(138px,16vw,190px); aspect-ratio:128 / 116; transform:translate(-37.5%,-80%) scale(1) rotate(0); transform-origin:37.5% 80%; }
+    #closedUmbrella.open .umbrella-folded { display:none; }
+    #closedUmbrella.open .umbrella-open { display:block; animation:umbrellaOpen .2s ease-out both; }
+    #closedUmbrella.open .umbrella-canopy { transform-box:view-box; transform-origin:64px 11px; animation:umbrellaCanopyUnfurl .68s cubic-bezier(.22,1,.36,1) both; }
+    #closedUmbrella.open .umbrella-drop { opacity:0; animation:umbrellaRainFall 15s linear infinite; animation-delay:-9s; }
+    #closedUmbrella.open .umbrella-drop:nth-child(2) { animation-delay:-10s; animation-duration:21s; }
+    #closedUmbrella.open .umbrella-drop:nth-child(3) { animation-delay:-12s; animation-duration:27s; }
+    #closedUmbrella.open .umbrella-drop:nth-child(4) { animation-delay:-13s; animation-duration:33s; }
+    #closedUmbrella:focus-visible { outline:2px solid rgba(255,255,255,.96); outline-offset:6px; border-radius:50%; }
+    @keyframes backgroundLyricEnter { from { translate:0 12px; } to { translate:0 0; } }
+    @keyframes backgroundLyricGroupPop { 0% { scale:.9; } 48% { scale:1.04; } 100% { scale:1; } }
+    @keyframes backgroundLyricWordPop { 0% { filter:brightness(1.28); } 100% { filter:brightness(1); } }
+    @keyframes backgroundLyricHeartBurst { 0% { opacity:0; transform:translate(-50%,-50%) scale(.25); } 24% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--heart-burst-x)),calc(-50% + var(--heart-burst-y))) scale(1); } }
+    @keyframes umbrellaOpen { from { opacity:0; } to { opacity:1; } }
+    @keyframes umbrellaCanopyUnfurl { 0% { transform:scale(.08,.14); opacity:.45; } 55% { transform:scale(1.07,1.08); opacity:1; } 78% { transform:scale(.97,.98); } 100% { transform:scale(1,1); opacity:1; } }
+    @keyframes umbrellaWindSway { 0%,100% { rotate:0deg; } 27% { rotate:var(--wind-lean); } 52% { rotate:var(--wind-rebound); } 76% { rotate:var(--wind-lean); } }
+    @keyframes umbrellaRainFall { 0%,74% { opacity:0; translate:0 -4px; } 76% { opacity:.92; translate:0 0; } 82%,100% { opacity:0; translate:var(--wind-drift) 60px; } }
+    @keyframes backgroundLyricHeartCrack { 0% { transform:scale(.82) rotate(0); } 36% { transform:scale(1.16) rotate(-9deg); } 68% { transform:scale(.96) rotate(4deg); } 100% { transform:scale(1) rotate(0); } }
+    @keyframes backgroundLyricGroupFloat { 0%,100% { translate:0 0; } 25% { translate:0 -.05em; } 50% { translate:0 0; } 75% { translate:0 .05em; } }
+    @keyframes backgroundLyricWordColor { 0%,100% { filter:saturate(1.08) brightness(1); } 50% { filter:saturate(1.24) brightness(1.16); } }
+    .lyrics-panel { position:fixed; z-index:13; width:min(360px,calc(100vw - 32px)); min-width:240px; min-height:140px; max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:auto; padding:16px 14px 34px; border:1px solid var(--lyrics-border); border-radius:16px; background:var(--lyrics-glass); color:var(--lyrics-ink); cursor:grab; touch-action:none; box-shadow:0 12px 36px rgba(20,24,20,.24); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
     #originalLyricsPanel { left:18px; top:18px; }
     #translationLyricsPanel { right:18px; bottom:18px; }
     .lyrics-panel.dragging, .lyrics-panel.resizing { opacity:.9; box-shadow:0 18px 42px rgba(32,33,31,.28); }
@@ -226,9 +288,12 @@
     .lyrics-edit-toggle { min-height:32px; padding:5px 10px; border:1px solid var(--lyrics-border); border-radius:8px; background:var(--lyrics-control-glass); color:var(--lyrics-ink); font-size:13px; font-weight:600; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     .lyrics-close { width:32px; height:32px; border:1px solid var(--lyrics-border); border-radius:8px; background:var(--lyrics-control-glass); color:var(--lyrics-ink); font-size:20px; line-height:1; }
     .lyrics-lines { display:grid; gap:8px; max-height:min(46vh,360px); overflow-y:auto; margin-top:14px; padding:4px 6px; text-align:center; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#888f85 transparent; }
-    .lyric-line { margin:0; padding:3px 8px; border-radius:8px; color:var(--lyrics-muted); opacity:.5; font-size:16px; font-weight:550; line-height:1.55; transition:color .25s ease,background-color .25s ease,opacity .25s ease; }
-    .lyric-line.active { background:rgba(0,0,0,.36); color:#fff; opacity:1; font-weight:750; }
-    .lyrics-panel.is-playing .lyric-line { color:#fff; opacity:1; text-shadow:0 1px 4px rgba(0,0,0,.65); }
+    .lyric-line { margin:0; padding:3px 8px; border-radius:8px; color:var(--lyrics-muted); font-size:16px; font-weight:550; line-height:1.55; transition:background-color .25s ease; }
+    .lyric-line.active { background:rgba(0,0,0,.24); font-weight:750; }
+    .lyric-line.side-lyric { margin-left:18px; border-left:2px solid rgba(83,199,255,.62); background:rgba(83,199,255,.06); text-align:left; font-style:italic; }
+    .lyric-line.side-lyric.active { background:rgba(83,199,255,.17); }
+    .lyric-word { color:var(--lyrics-muted); opacity:.35; transition:color .18s ease,opacity .18s ease,text-shadow .18s ease; }
+    .lyrics-panel.is-playing .lyric-word.is-spoken { color:#fff; opacity:1; text-shadow:0 1px 4px rgba(0,0,0,.65); }
     .lyrics-empty { margin:0; color:var(--lyrics-muted); font-size:14px; line-height:1.5; text-align:center; }
     .lyrics-editor { margin-top:12px; }
     .lyrics-editor[hidden] { display:none; }
@@ -334,10 +399,18 @@
       .vinyl-rotor,.sky-star,.sky-shooting-star,.sky-shooting-star::before,.sky-shooting-star::after,.gold-train,.train-wheel { animation:none; }
       .sky-star { opacity:.62; }
       .sky-shooting-star,.gold-train { display:none; }
+      .background-lyric-stage { animation:none; transition:none; }
+      .background-lyric-line,.background-lyric-word-group,.background-lyric-word,.background-lyric-word-glyph { transition:none; animation:none; }
       #floatingTracks .floating-playlist-cover.popping,#floatingTracks .floating-track-card.popping { animation:none; }
       .vinyl-disc,.floating-playlist-sleeve { transition:none; }
       #floatingTracks .vinyl-disc.ejecting .vinyl-rotor { animation:none; }
       .tonearm-swing,.turntable-platter { transition:none; }
+      #closedUmbrella { transition:none; }
+      #closedUmbrella.visible { animation:none; }
+      #closedUmbrella.open .umbrella-open { animation:none; opacity:1; }
+      #closedUmbrella.open .umbrella-canopy { animation:none; transform:none; opacity:1; }
+      #closedUmbrella.open .umbrella-drop { animation:none; opacity:0; }
+      #closedUmbrella.open .umbrella-drop:first-child { opacity:.72; }
       body.butterflies-active #blossomButterfly,body.butterflies-active #blossomButterflyCompanion { display:none; }
     }
   
@@ -499,6 +572,8 @@
         <option value="translation">Translation only</option>
         <option value="off">Off</option>
       </select>
+      <button class="lyrics-pop-up-toggle" id="lyricsPopUpToggle" type="button" aria-pressed="false">Pop Up: Off</button>
+      <button class="lyrics-pop-up-toggle" id="lyricWordMotionToggle" type="button" aria-label="Toggle word-by-word lyric motion" aria-pressed="true">Lyric Motion: On</button>
     </div>
   </section>
 
@@ -509,9 +584,10 @@
     <span class="count" id="count"></span>
   </div>
   <div class="tracks" id="tracks"></div>
-  <footer>Drag a song card outside the playlist to move it freely; its slot and name read Blank until you drag it back into the list. Double-click a playlist card to pop out the whole card; double-click its cover to pop out the sleeve. The sleeve moves independently, and double-clicking a floating card body gives it the same pop animation. Click the sleeve to eject the record; drag it onto the turntable to play or back onto the sleeve to return it. Use Auto-next or Random to choose another song. Drag the player to move it or use the corner handle to resize. Drag anywhere on a lyric panel except its controls to move it. On the golden-hour page, drag on empty space to draw a butterfly flight route.</footer>
+  <footer>Drag a song card outside the playlist to move it freely; its slot and name read Blank until you drag it back into the list. Double-click a playlist card to pop out the whole card; double-click its cover to pop out the sleeve. The sleeve moves independently, and double-clicking a floating card body gives it the same pop animation. Click the sleeve to eject the record; drag it onto the turntable to play or back onto the sleeve to return it. Use Auto-next or Random to choose another song. Use Lyric Motion to toggle word animation. Drag the player to move it or use the corner handle to resize. Drag anywhere on a lyric panel except its controls to move it. On the golden-hour page, drag on empty space to draw a butterfly flight route.</footer>
   <button class="resize-handle" id="resizeHandle" aria-label="Resize player"></button>
 </main>
+  <div id="lyricPopUpLayer" aria-hidden="true"></div>
 <section class="lyrics-panel" id="originalLyricsPanel" aria-label="Original song lyrics">
   <div class="lyrics-header">
     <h2 class="lyrics-heading lyrics-drag-handle" id="originalLyricsHandle" tabindex="0" aria-label="Move original lyrics panel with pointer or arrow keys">Original lyrics</h2>
@@ -522,8 +598,8 @@
   </div>
   <div class="lyrics-lines" id="originalLyricsLines" aria-live="polite"></div>
   <div class="lyrics-editor" id="originalLyricsEditor" hidden>
-    <label for="originalLyricsInput">Add LRC timestamps to sync each line with playback</label>
-    <textarea class="lyrics-input" id="originalLyricsInput" placeholder="Timed (.lrc): [00:12.50] Your lyric line&#10;Plain lyrics stay visible without line highlighting"></textarea>
+    <label for="originalLyricsInput">Use Enhanced LRC word timestamps for exact word sync</label>
+    <textarea class="lyrics-input" id="originalLyricsInput" placeholder="Line-synced: [00:12.50] Your lyric line&#10;Word-synced: [00:12.50]&lt;00:12.50&gt;Your &lt;00:12.80&gt;word"></textarea>
     <div class="lyrics-editor-actions">
       <p class="lyrics-status" id="originalLyricsStatus" aria-live="polite"></p>
       <button class="lyrics-apply" id="applyOriginalLyrics" type="button">Apply</button>
@@ -542,8 +618,8 @@
   </div>
   <div class="lyrics-lines" id="translationLyricsLines" aria-live="polite"></div>
   <div class="lyrics-editor" id="translationLyricsEditor" hidden>
-    <label for="translationLyricsInput">Add LRC timestamps to sync each line with playback</label>
-    <textarea class="lyrics-input" id="translationLyricsInput" placeholder="Timed (.lrc): [00:12.50] Your translation&#10;Plain lyrics stay visible without line highlighting"></textarea>
+    <label for="translationLyricsInput">Use Enhanced LRC word timestamps for exact word sync</label>
+    <textarea class="lyrics-input" id="translationLyricsInput" placeholder="Line-synced: [00:12.50] Your translation&#10;Word-synced: [00:12.50]&lt;00:12.50&gt;Your &lt;00:12.80&gt;word"></textarea>
     <div class="lyrics-editor-actions">
       <p class="lyrics-status" id="translationLyricsStatus" aria-live="polite"></p>
       <button class="lyrics-apply" id="applyTranslationLyrics" type="button">Apply</button>
@@ -580,6 +656,7 @@
   </div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="LRC%20lyric/embedded-lrc.js"></script>
 <script>
   // Add your audio files to the "songs" folder and list them here.
   // Filenames are case-sensitive after publishing.
@@ -589,7 +666,7 @@
       artist: "Yonkagor",
       src: "songs/mysong1.mp3",
       cover: "cover/cover1.jpg",
-      lyricsFile: "lyrics/linger-in-the-rain-original.txt",
+      lyricsFile: "LRC lyric/mysong1.lrc",
       translatedLyricsFile: "lyrics/linger-in-the-rain-translation.txt",
       lyrics: [
         "\"Did my refractions fade away?\"",
@@ -769,7 +846,7 @@
         "And I hope that I've loved you enough",
         "I hope I've said 'I love you' enough"
       ],
-      lyricsFile: null,
+      lyricsFile: "LRC lyric/mysong2.lrc",
       translatedLyrics: [
         "Có thể là ngày mai",
         "Cũng có thể là hôm nay",
@@ -810,12 +887,12 @@
         "Em hy vọng mình đã nói “Em yêu anh” đủ nhiều."
       ],
       translatedLyricsFile: null},
-    { title: "Em dạo này", artist: "ngọt", src: "songs/mysong3.mp3", cover: "cover/cover3.jpg", backgroundGradient: ["#ffe7f0", "#f09abc"] },
-    { title: "So Long", artist: "Yonkagor", src: "songs/mysong4.mp3", cover: "cover/cover4.jpg", skyEffect: "gold-night" },
-    { title: "Silly plan", artist: "Yonkagor", src: "songs/mysong5.mp3", cover: "cover/cover5.jpg", backgroundGradient: ["#eaf7ff", "#b9ddff"], ambientEffect: "watercolor", watercolorPalette: ["#e77da8", "#a9c77d", "#39a7e8"] },
-    { title: "Trước khi em tồn tại", artist: "ngọt", src: "songs/mysong6.mp3", cover: "cover/cover6.jpg", coverAsPageBackground: true },
-    { title: "golden hour", artist: "JVKE", src: "songs/mysong7.mp3", cover: "cover/cover7.jpg", backgroundGradient: ["#c99c25", "#f0d46d"], ambientEffect: "blossoms" },
-    { title: "From The Start", artist: "Laufey", src: "songs/mysong8.mp3", cover: "cover/cover8.jpg" }
+    { title: "Em dạo này", artist: "ngọt", src: "songs/mysong3.mp3", cover: "cover/cover3.jpg", lyricsFile: "LRC lyric/mysong3.lrc", backgroundGradient: ["#ffe7f0", "#f09abc"] },
+    { title: "So Long", artist: "Yonkagor", src: "songs/mysong4.mp3", cover: "cover/cover4.jpg", lyricsFile: "LRC lyric/mysong4.lrc", skyEffect: "gold-night" },
+    { title: "Silly plan", artist: "Yonkagor", src: "songs/mysong5.mp3", cover: "cover/cover5.jpg", lyricsFile: "LRC lyric/mysong5.lrc", backgroundGradient: ["#eaf7ff", "#b9ddff"], ambientEffect: "watercolor", watercolorPalette: ["#e77da8", "#a9c77d", "#39a7e8"] },
+    { title: "Trước khi em tồn tại", artist: "ngọt", src: "songs/mysong6.mp3", cover: "cover/cover6.jpg", lyricsFile: "LRC lyric/mysong6.lrc", coverAsPageBackground: true },
+    { title: "golden hour", artist: "JVKE", src: "songs/mysong7.mp3", cover: "cover/cover7.jpg", lyricsFile: "LRC lyric/mysong7.lrc", backgroundGradient: ["#c99c25", "#f0d46d"], ambientEffect: "blossoms" },
+    { title: "From The Start", artist: "Laufey", src: "songs/mysong8.mp3", cover: "cover/cover8.jpg", lyricsFile: "LRC lyric/mysong8.lrc" }
   ];
   const removedSongSourcesKey = "qr-music-player-removed-songs";
   function restoreRemovedSongs() {
@@ -1058,7 +1135,8 @@
       resizeHandle: document.getElementById("resizeOriginalLyrics"),
       rows: [],
       parsedLyrics: [],
-      activeIndex: -1
+      activeIndex: -1,
+      activeSideIndex: -1
     },
     {
       type: "translation",
@@ -1077,12 +1155,250 @@
       resizeHandle: document.getElementById("resizeTranslationLyrics"),
       rows: [],
       parsedLyrics: [],
-      activeIndex: -1
+      activeIndex: -1,
+      activeSideIndex: -1
     }
   ];
   const lyricsModeSelect = document.getElementById("lyricsMode");
   const lyricsModes = ["both", "original", "translation", "off"];
   const lyricsModeStorageKey = "qr-music-player-lyrics-mode";
+  const lyricsPopUpToggle = document.getElementById("lyricsPopUpToggle");
+  const lyricPopUpLayer = document.getElementById("lyricPopUpLayer");
+  const lyricsPopUpStorageKey = "qr-music-player-lyrics-pop-up";
+  const lyricWordMotionToggle = document.getElementById("lyricWordMotionToggle");
+  const lyricWordMotionStorageKey = "qr-music-player-lyric-word-motion";
+  const lyricPopUpMotionAllowed = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lyricWordMotionEnabled = true;
+  const backgroundLyricStages = { main: null, side: null };
+  const backgroundLyricKeys = { main: "", side: "" };
+  const backgroundLyricIconWords = [
+    { type: "droplet", words: new Set(["drop", "drops", "droplet", "droplets", "drip", "drips", "dripping", "rain", "rains", "raining", "rainy", "tear", "tears", "tearful", "storm", "water", "wave", "waves", "ocean", "river", "sea", "puddle", "flood", "flooded", "splash", "splashing", "stream", "waterfall", "wet", "soak", "soaked", "pour", "pouring", "cry", "cries", "crying", "weep", "weeping", "sobbing", "fall", "fallen", "falling", "hurt", "pain", "mua", "giot", "nuoc"]) },
+    { type: "heart", words: new Set(["heart", "hearts", "love", "loves", "loved", "loving", "lover", "lovers", "embrace", "kiss", "kissing", "hug", "hugs", "hold", "holding", "hand", "hands", "fragile", "feel", "feels", "feeling", "feelings", "miss", "missed", "missing", "dear", "darling", "beloved", "romance", "romantic", "adore", "adored", "adoring", "affection", "care", "caring", "together", "forever", "sweetheart", "passion", "passionate", "crush", "soul", "souls", "life", "hope", "hoping", "wish", "wishing", "need", "want", "yeu", "thuong", "tim"]) },
+    { type: "sparkle", words: new Set(["star", "stars", "night", "moon", "shine", "shines", "shining", "light", "lights", "lightning", "glitter", "glitters", "radiant", "beam", "sun", "sunrise", "sunset", "dawn", "gold", "golden", "hour", "glow", "glowing", "dream", "dreams", "bright", "brightness", "spark", "sparkle", "sparkles", "sparkling", "shimmer", "glimmer", "twinkle", "twinkling", "dazzle", "dazzling", "glorious", "angel", "angelic", "beautiful", "beauty", "eyes", "color", "colors", "pink", "orange", "blue", "warm", "warmth", "day", "sao", "dem", "trang", "nang"]) },
+    { type: "flower", words: new Set(["flower", "flowers", "bloom", "blooms", "blooming", "rose", "roses", "petal", "petals", "blossom", "blossoms", "leaf", "leaves", "tree", "trees", "grass", "garden", "gardens", "green", "spring", "grow", "growing", "grew", "seed", "seeds", "plant", "plants", "nature", "branch", "branches", "vine", "vines", "hoa", "bong"]) },
+    { type: "train", words: new Set(["train", "trains", "ticket", "tickets", "rail", "rails", "railway", "station", "platform", "track", "tracks", "whistle", "depart", "departed", "departing", "departure", "arrive", "arriving", "arrival", "journey", "ride", "riding", "carriage", "engine", "conductor", "seat", "passenger", "window", "travel", "traveling", "travelled"]) },
+    { type: "cloud", words: new Set(["cloud", "clouds", "cloudy", "fog", "foggy", "mist", "misty", "haze", "hazy", "sky", "skies", "air", "wind", "winds", "windy", "breeze", "breezy", "weather", "gray", "grey", "overcast", "morning", "may", "suong", "troi", "gio"]) }
+  ];
+  const backgroundLyricIconSvg = {
+    droplet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2C9.6 6.1 5 10.7 5 15a7 7 0 0 0 14 0c0-4.3-4.6-8.9-7-12.8Zm0 17.1a4.2 4.2 0 0 1-4.2-4.2c0-1 .4-2.1 1-3.1a.9.9 0 0 1 1.6.8c-.5.9-.7 1.6-.7 2.3a2.4 2.4 0 0 0 2.4 2.4.9.9 0 0 1 0 1.8Z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="background-lyric-heart-shape" d="M12 21s-8.8-5.3-8.8-11.4A4.9 4.9 0 0 1 12 6.8a4.9 4.9 0 0 1 8.8 2.8C20.8 15.7 12 21 12 21Z"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.8 2.5 7.7 7.7 2.5-7.7 2.5-2.5 7.7-2.5-7.7-7.7-2.5 7.7-2.5L12 1.8Zm7.2 1.6.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9.9-2.8Z"/></svg>',
+    flower: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.1c-4-1-4-6.7 0-7.3 4 .6 4 6.3 0 7.3Zm1.9 1.9c1-4 6.7-4 7.3 0-.6 4-6.3 4-7.3 0ZM12 13.9c4 1 4 6.7 0 7.3-4-.6-4-6.3 0-7.3Zm-1.9-1.9c-1 4-6.7 4-7.3 0 .6-4 6.3-4 7.3 0Z"/><circle cx="12" cy="12" r="2.1"/></svg>',
+    train: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4.1 0-7 1-7 4v9c0 1.7 1.3 3 3 3l-2 2v1h2l3-3h2l3 3h2v-1l-2-2c1.7 0 3-1.3 3-3V6c0-3-2.9-4-7-4ZM8 5h8v6H8V5Zm-.5 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.1 19.5a5.1 5.1 0 0 1-.7-10.2 6.8 6.8 0 0 1 13.1 1.6 4.4 4.4 0 0 1-.5 8.6H7.1Z"/></svg>'
+  };
+  const backgroundLyricCrackableHeartSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="background-lyric-heart-shape" d="M12 21s-8.8-5.3-8.8-11.4A4.9 4.9 0 0 1 12 6.8a4.9 4.9 0 0 1 8.8 2.8C20.8 15.7 12 21 12 21Z"/><path class="background-lyric-heart-crack" d="m12 7-2 3 2.3 2-2 3 2 1.8-.8 2.2"/></svg>';
+  const firstSongSource = "songs/mysong1.mp3";
+  let firstSongUmbrella = null;
+  function isFirstSongPlaying() {
+    const song = playlist[current];
+    return Boolean(song && song.src === firstSongSource && !audio.paused && !audio.ended);
+  }
+  function positionFirstSongUmbrella(umbrella, x, y) {
+    const open = umbrella.classList.contains("open");
+    const width = open
+      ? Math.max(138, Math.min(190, window.innerWidth * 0.16))
+      : Math.max(72, Math.min(100, window.innerWidth * 0.08));
+    const height = open ? width * 116 / 128 : width * 2;
+    const handleAnchorX = open ? 48 / 128 : 16 / 64;
+    const handleAnchorY = open ? 93 / 116 : 93 / 112;
+    const leftOffset = width * handleAnchorX;
+    const rightOffset = width * (1 - handleAnchorX);
+    const topOffset = height * handleAnchorY;
+    const bottomOffset = height * (1 - handleAnchorY);
+    umbrella.style.left = Math.max(leftOffset, Math.min(window.innerWidth - rightOffset, x)) + "px";
+    umbrella.style.top = Math.max(topOffset, Math.min(window.innerHeight - bottomOffset, y)) + "px";
+  }
+  function hideFirstSongUmbrella() {
+    if (!firstSongUmbrella) return;
+    const umbrella = firstSongUmbrella;
+    firstSongUmbrella = null;
+    umbrella.classList.remove("visible", "open");
+    window.setTimeout(() => umbrella.remove(), 240);
+  }
+  function openFirstSongUmbrella() {
+    if (!firstSongUmbrella || firstSongUmbrella.classList.contains("open")) return;
+    const umbrella = firstSongUmbrella;
+    const x = parseFloat(umbrella.style.left);
+    const y = parseFloat(umbrella.style.top);
+    umbrella.classList.add("open");
+    positionFirstSongUmbrella(umbrella, x, y);
+    umbrella.setAttribute("aria-expanded", "true");
+    umbrella.setAttribute("aria-label", "Open umbrella; double-click to close and put it away");
+  }
+  function showFirstSongUmbrella(x, y) {
+    const umbrella = document.createElement("button");
+    umbrella.type = "button";
+    umbrella.id = "closedUmbrella";
+    umbrella.setAttribute("aria-expanded", "false");
+    umbrella.setAttribute("aria-label", "Closed umbrella; click to open");
+    const windDirection = Math.random() < 0.5 ? -1 : 1;
+    umbrella.style.setProperty("--wind-lean", windDirection > 0 ? "3.2deg" : "-3.2deg");
+    umbrella.style.setProperty("--wind-rebound", windDirection > 0 ? "-1.4deg" : "1.4deg");
+    umbrella.style.setProperty("--wind-drift", windDirection > 0 ? "20px" : "-20px");
+    umbrella.innerHTML = `<svg class="umbrella-folded" viewBox="0 0 64 112" aria-hidden="true">
+      <path d="M32 7 24 17 21 50l-5 22 16-12 16 12-5-22-3-33Z" fill="#f5c64c" stroke="#a64a50" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M32 9 25 17 21 50l11 10 11-10-4-33Z" fill="#f08b4d"/>
+      <path d="M32 8v75M24 17l8 43 8-43M21 50l11 10 16-10M18 60l-2 12 16-12 16 12-2-12" fill="none" stroke="#b53f4b" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M32 72v20c0 11-16 12-16 1" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+      <path d="M32 72v20c0 11-16 12-16 1" fill="none" stroke="#8daed2" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <svg class="umbrella-open" viewBox="0 0 128 116" aria-hidden="true">
+      <defs>
+        <linearGradient id="openUmbrellaCanopy" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffe681"/>
+          <stop offset=".52" stop-color="#ffd05b"/>
+          <stop offset="1" stop-color="#efa34f"/>
+        </linearGradient>
+        <clipPath id="openUmbrellaClip">
+          <path d="M8 61C15 31 35 14 64 10c29 4 49 21 56 51Q107 54 96 62Q85 54 74 62Q64 54 54 62Q43 54 32 62Q20 54 8 61Z"/>
+        </clipPath>
+      </defs>
+      <g class="umbrella-canopy">
+        <g clip-path="url(#openUmbrellaClip)">
+          <rect x="7" y="9" width="114" height="55" fill="url(#openUmbrellaCanopy)"/>
+          <path d="M64 10 8 61h25Z" fill="#f5bd4b"/>
+          <path d="m64 10-31 52h22Z" fill="#ffe17a"/>
+          <path d="m64 10-10 52h20Z" fill="#ffc94e"/>
+          <path d="m64 10 10 52h22Z" fill="#ffe17a"/>
+          <path d="m64 10 32 52h24Z" fill="#f5bd4b"/>
+          <path d="M8 61C15 31 35 14 64 10c29 4 49 21 56 51Q107 54 96 62Q85 54 74 62Q64 54 54 62Q43 54 32 62Q20 54 8 61Z" fill="#0d2458" opacity=".42"/>
+        </g>
+        <path d="M8 61C15 31 35 14 64 10c29 4 49 21 56 51Q107 54 96 62Q85 54 74 62Q64 54 54 62Q43 54 32 62Q20 54 8 61Z" fill="none" stroke="#a83c49" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M64 11 8 61M64 11 32 62M64 11 54 62M64 11 74 62M64 11 96 62M64 11 120 61" fill="none" stroke="#b6414d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39 24Q49 15 61 13" fill="none" stroke="#d7eaff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      </g>
+      <g class="umbrella-shaft">
+        <path d="M64 60v32c0 11-16 12-16 1" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+        <path d="M64 60v32c0 11-16 12-16 1" fill="none" stroke="#8daed2" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <g class="umbrella-rain" fill="#d9f5ff" stroke="#6fa9d1" stroke-width="1.5">
+        <g class="umbrella-drop" transform="translate(22 61) scale(.4)"><path d="M12 2.2C9.6 6.1 5 10.7 5 15a7 7 0 0 0 14 0c0-4.3-4.6-8.9-7-12.8Z"/><path d="M9.8 13.4c-.5.9-.7 1.6-.7 2.3a2.4 2.4 0 0 0 2.4 2.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></g>
+        <g class="umbrella-drop" transform="translate(44 64) scale(.4)"><path d="M12 2.2C9.6 6.1 5 10.7 5 15a7 7 0 0 0 14 0c0-4.3-4.6-8.9-7-12.8Z"/><path d="M9.8 13.4c-.5.9-.7 1.6-.7 2.3a2.4 2.4 0 0 0 2.4 2.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></g>
+        <g class="umbrella-drop" transform="translate(84 62) scale(.4)"><path d="M12 2.2C9.6 6.1 5 10.7 5 15a7 7 0 0 0 14 0c0-4.3-4.6-8.9-7-12.8Z"/><path d="M9.8 13.4c-.5.9-.7 1.6-.7 2.3a2.4 2.4 0 0 0 2.4 2.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></g>
+        <g class="umbrella-drop" transform="translate(106 60) scale(.4)"><path d="M12 2.2C9.6 6.1 5 10.7 5 15a7 7 0 0 0 14 0c0-4.3-4.6-8.9-7-12.8Z"/><path d="M9.8 13.4c-.5.9-.7 1.6-.7 2.3a2.4 2.4 0 0 0 2.4 2.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/></g>
+      </g>
+    </svg>`;
+    umbrella.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      positionFirstSongUmbrella(umbrella, event.clientX, event.clientY);
+      openFirstSongUmbrella();
+    });
+    positionFirstSongUmbrella(umbrella, x, y);
+    document.body.appendChild(umbrella);
+    firstSongUmbrella = umbrella;
+    window.requestAnimationFrame(() => umbrella.classList.add("visible"));
+  }
+  document.addEventListener("click", event => {
+    if (!isFirstSongPlaying()) {
+      hideFirstSongUmbrella();
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest("#closedUmbrella")) {
+      openFirstSongUmbrella();
+      return;
+    }
+    if (target.closest("main,button,a,input,select,textarea,[role=button],.track,.lyrics-panel,#floatingTracks,#lyricPopUpLayer")) return;
+    if (firstSongUmbrella) openFirstSongUmbrella();
+    else showFirstSongUmbrella(event.clientX, event.clientY);
+  });
+  document.addEventListener("pointermove", event => {
+    if (firstSongUmbrella) {
+      positionFirstSongUmbrella(firstSongUmbrella, event.clientX, event.clientY);
+    }
+  });
+  document.addEventListener("dblclick", event => {
+    const song = playlist[current];
+    if (!song || song.src !== firstSongSource || !firstSongUmbrella) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target && target.closest("main,button,a,input,select,textarea,[role=button],.track,.lyrics-panel,#floatingTracks,#lyricPopUpLayer")
+      && !target.closest("#closedUmbrella")) return;
+    hideFirstSongUmbrella();
+  });
+  function getBackgroundLyricIconWord(group) {
+    return group.words.map(entity => entity.element.textContent)
+      .join("").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z]/g, "");
+  }
+  function getBackgroundLyricIconType(group) {
+    const match = backgroundLyricIconWords.find(icon => icon.words.has(getBackgroundLyricIconWord(group)));
+    return match ? match.type : null;
+  }
+  let lyricsPopUpEnabled = false;
+  function clearBackgroundLyric() {
+    lyricPopUpLayer.replaceChildren();
+    backgroundLyricStages.main = null;
+    backgroundLyricStages.side = null;
+    backgroundLyricKeys.main = "";
+    backgroundLyricKeys.side = "";
+  }
+  function updatePopUpAvailability() {
+    const song = playlist[current];
+    const supported = Boolean(song && (song.lyricsFile || hasTimestampedLyrics(song.lyrics || [])));
+    lyricsPopUpToggle.disabled = !supported;
+    lyricsPopUpToggle.title = supported
+      ? "Show timed lyric words over the background while the song plays."
+      : "Add a timed LRC lyric file to enable pop-up lyrics.";
+    if (!supported) clearBackgroundLyric();
+  }
+  function setLyricsPopUpEnabled(enabled, save=true) {
+    lyricsPopUpEnabled = Boolean(enabled);
+    lyricsPopUpToggle.setAttribute("aria-pressed", String(lyricsPopUpEnabled));
+    lyricsPopUpToggle.textContent = "Pop Up: " + (lyricsPopUpEnabled ? "On" : "Off");
+    if (!lyricsPopUpEnabled) clearBackgroundLyric();
+    else updateBackgroundLyric(audio.currentTime || 0);
+    if (save) {
+      try {
+        localStorage.setItem(lyricsPopUpStorageKey, String(lyricsPopUpEnabled));
+      } catch (error) {
+        console.error("Could not save lyric pop-up preference.", error);
+      }
+    }
+  }
+  function loadLyricsPopUpPreference() {
+    let enabled = true;
+    try {
+      enabled = localStorage.getItem(lyricsPopUpStorageKey) === "true";
+    } catch (error) {
+      console.error("Could not read lyric pop-up preference.", error);
+    }
+    setLyricsPopUpEnabled(enabled, false);
+  }
+  lyricsPopUpToggle.addEventListener("click", () => {
+    setLyricsPopUpEnabled(lyricsPopUpToggle.getAttribute("aria-pressed") !== "true");
+  });
+  function setLyricWordMotionEnabled(enabled, save=true) {
+    lyricWordMotionEnabled = Boolean(enabled);
+    lyricWordMotionToggle.setAttribute("aria-pressed", String(lyricWordMotionEnabled));
+    lyricWordMotionToggle.textContent = "Lyric Motion: " + (lyricWordMotionEnabled ? "On" : "Off");
+    lyricPopUpLayer.classList.toggle(
+      "lyric-word-motion-off",
+      !lyricWordMotionEnabled || !lyricPopUpMotionAllowed
+    );
+    if (save) {
+      try {
+        localStorage.setItem(lyricWordMotionStorageKey, String(lyricWordMotionEnabled));
+      } catch (error) {
+        console.error("Could not save lyric motion preference.", error);
+      }
+    }
+  }
+  function loadLyricWordMotionPreference() {
+    let enabled = true;
+    try {
+      const saved = localStorage.getItem(lyricWordMotionStorageKey);
+      if (saved !== null) enabled = saved === "true";
+    } catch (error) {
+      console.error("Could not read lyric motion preference.", error);
+    }
+    setLyricWordMotionEnabled(enabled, false);
+  }
+  lyricWordMotionToggle.addEventListener("click", () => {
+    setLyricWordMotionEnabled(!lyricWordMotionEnabled);
+  });
   function setLyricsMode(mode, save=true) {
     if (!lyricsModes.includes(mode)) mode = "off";
     lyricsModeSelect.value = mode;
@@ -4318,6 +4634,18 @@ function autoplayCurrentTrack() {
     const key = "qr-music-player-lyrics:" + (song.src || song.title);
     return view.type === "translation" ? key + ":translation" : key;
   }
+  function formatLyricTimestamp(seconds, opening, closing) {
+    const wholeSeconds = Math.floor(seconds);
+    const minutes = Math.floor(wholeSeconds / 60);
+    const centiseconds = Math.floor((seconds - wholeSeconds) * 100);
+    return opening + String(minutes).padStart(2, "0") + ":"
+      + String(wholeSeconds % 60).padStart(2, "0") + "."
+      + String(centiseconds).padStart(2, "0") + closing;
+  }
+  function parseLyricTimestamp(match) {
+    const fraction = match[3] ? Number("0." + match[3]) : 0;
+    return Number(match[1]) * 60 + Number(match[2]) + fraction;
+  }
   function formatLyricsForEditor(lyrics) {
     if (!Array.isArray(lyrics)) return "";
     return lyrics.map(lyric => {
@@ -4325,30 +4653,112 @@ function autoplayCurrentTrack() {
       if (!lyric || typeof lyric.text !== "string") return "";
       const seconds = Number(lyric.time);
       if (!Number.isFinite(seconds) || seconds < 0) return lyric.text;
-      const wholeSeconds = Math.floor(seconds);
-      const minutes = Math.floor(wholeSeconds / 60);
-      const centiseconds = Math.floor((seconds - wholeSeconds) * 100);
-      return `[${String(minutes).padStart(2, "0")}:${String(wholeSeconds % 60).padStart(2, "0")}.${String(centiseconds).padStart(2, "0")}] ${lyric.text}`;
+      const lineTimestamp = formatLyricTimestamp(seconds, "[", "]");
+      if (!Array.isArray(lyric.words) || !lyric.words.length) {
+        return lineTimestamp + " " + lyric.text;
+      }
+      const words = lyric.words.map(word => {
+        const wordTime = Number(word.time);
+        const timestamp = Number.isFinite(wordTime) && wordTime >= 0
+          ? formatLyricTimestamp(wordTime, "<", ">")
+          : "";
+        const separator = word.separatorBefore === false ? "" : " ";
+        return separator + timestamp + word.text;
+      }).join("").trimStart();
+      return lineTimestamp + " " + words;
     }).filter(Boolean).join("\n");
   }
   function parseLyricsInput(value) {
     const parsedLyrics = [];
     const timestampPattern = /\[(\d+):(\d{2})(?:\.(\d{1,3}))?\]/g;
+    const wordTimestampPattern = /<(\d+):(\d{2})(?:\.(\d{1,3}))?>/g;
     String(value || "").split(/\r?\n/).forEach(line => {
       const matches = [...line.matchAll(timestampPattern)];
-      const text = line.replace(timestampPattern, "").trim();
-      if (matches.length) {
-        if (!text) return;
-        matches.forEach(match => {
-          const fraction = match[3] ? Number("0." + match[3]) : 0;
-          parsedLyrics.push({
-            time: Number(match[1]) * 60 + Number(match[2]) + fraction,
-            text
+      const content = line.replace(timestampPattern, "").trim();
+      if (/^\s*\[(?:ar|ti|al|by|offset|re|ve|length):/i.test(line)) return;
+      const wordMatches = [...content.matchAll(wordTimestampPattern)];
+      if (wordMatches.length) {
+        const words = [];
+        let sideTrackOpen = false;
+        const addWord = (rawText, time, separatorBefore) => {
+          const opensSideTrack = rawText.includes("(");
+          const isSideTrack = sideTrackOpen || opensSideTrack;
+          const text = rawText.replace(/[()]/g, "").trim();
+          if (text) words.push({ time, text, separatorBefore, side: isSideTrack });
+          if (rawText.includes(")")) sideTrackOpen = false;
+          else if (opensSideTrack) sideTrackOpen = true;
+        };
+        const prefixRaw = content.slice(0, wordMatches[0].index);
+        if (prefixRaw.trim()) {
+          addWord(
+            prefixRaw,
+            matches.length ? parseLyricTimestamp(matches[0]) : parseLyricTimestamp(wordMatches[0]),
+            false
+          );
+        }
+        wordMatches.forEach((match, index) => {
+          const textStart = match.index + match[0].length;
+          const textEnd = index + 1 < wordMatches.length
+            ? wordMatches[index + 1].index
+            : content.length;
+          const rawText = content.slice(textStart, textEnd);
+          addWord(
+            rawText,
+            parseLyricTimestamp(match),
+            index === 0
+              ? Boolean(prefixRaw.trim())
+              : /\s/.test(content.slice(
+                wordMatches[index - 1].index + wordMatches[index - 1][0].length,
+                match.index
+              ))
+          );
+        });
+        if (!words.length) return;
+        const tracks = [];
+        words.forEach(word => {
+          let track = tracks[tracks.length - 1];
+          if (!track || track.side !== word.side) {
+            track = { side: word.side, words: [] };
+            tracks.push(track);
+          }
+          track.words.push({
+            ...word,
+            separatorBefore: track.words.length > 0 && word.separatorBefore !== false
+          });
+        });
+        const lineTimes = matches.length
+          ? matches.map(parseLyricTimestamp)
+          : [words[0].time];
+        lineTimes.forEach(lineTime => {
+          tracks.forEach(track => {
+            const text = track.words.map((word, index) =>
+              (index && word.separatorBefore ? " " : "") + word.text
+            ).join("");
+            const firstTimedWord = track.words.find(word => word.time !== null);
+            parsedLyrics.push({
+              time: firstTimedWord ? Math.min(lineTime, firstTimedWord.time) : lineTime,
+              text,
+              words: track.words,
+              side: track.side
+            });
           });
         });
         return;
       }
-      if (/^\s*\[(?:ar|ti|al|by|offset|re|ve|length):/i.test(line)) return;
+      const text = content;
+      if (matches.length) {
+        if (!text) return;
+        const sideMatch = text.trim().match(/^\(([\s\S]*)\)$/);
+        const displayText = sideMatch ? sideMatch[1].trim() : text;
+        matches.forEach(match => {
+          parsedLyrics.push({
+            time: parseLyricTimestamp(match),
+            text: displayText,
+            side: Boolean(sideMatch)
+          });
+        });
+        return;
+      }
       if (line.trim()) parsedLyrics.push(line.trim());
     });
     if (parsedLyrics.length && parsedLyrics.every(lyric => typeof lyric !== "string")) {
@@ -4656,6 +5066,17 @@ function autoplayCurrentTrack() {
   function hasPlainLyrics(lyrics) {
     return lyrics.length > 0 && lyrics.every(lyric => typeof lyric === "string");
   }
+  function getEmbeddedLrcText(lyricsFile) {
+    const filename = String(lyricsFile || "").split(/[\\/]/).pop();
+    const encoded = window.embeddedLyricLrc && window.embeddedLyricLrc[filename];
+    if (!encoded) return null;
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return new TextDecoder("utf-8").decode(bytes);
+  }
   function applyLyricsText(view, song, editorText) {
     view.input.value = editorText;
     const lyrics = parseLyricsInput(editorText);
@@ -4677,18 +5098,28 @@ function autoplayCurrentTrack() {
         console.error("Could not read saved lyrics.", error);
         view.status.textContent = "Could not read saved lyrics in this browser.";
       }
-      if (savedLyrics !== null && savedLyrics.trim()) {
-        applyLyricsText(view, song, savedLyrics);
+      const lyricsFile = song[view.fileField];
+      const embeddedText = view.type === "original"
+        ? getEmbeddedLrcText(lyricsFile)
+        : null;
+      if (location.protocol === "file:" && embeddedText !== null) {
+        applyLyricsText(view, song, embeddedText);
         return;
       }
+      if (savedLyrics !== null && savedLyrics.trim()) {
+        const savedParsedLyrics = parseLyricsInput(savedLyrics);
+        if (!embeddedText || hasTimestampedLyrics(savedParsedLyrics)) {
+          applyLyricsText(view, song, savedLyrics);
+          return;
+        }
+      }
 
-      const lyricsFile = song[view.fileField];
       if (!lyricsFile) {
         applyLyricsText(view, song, formatLyricsForEditor(song[view.songField]));
         return;
       }
 
-      fetch(lyricsFile)
+      fetch(lyricsFile, { cache: "no-store" })
         .then(response => {
           if (!response.ok) {
             throw new Error("Request failed with status " + response.status);
@@ -4701,6 +5132,11 @@ function autoplayCurrentTrack() {
         })
         .catch(error => {
           if (generation !== lyricsLoadGeneration || playlist[current] !== song) return;
+          if (embeddedText !== null) {
+            console.warn("Could not load lyrics file \"" + lyricsFile + "\"; using bundled LRC data.", error);
+            applyLyricsText(view, song, embeddedText);
+            return;
+          }
           const fallbackText = formatLyricsForEditor(song[view.songField]);
           if (fallbackText) {
             console.error("Could not load lyrics file \"" + lyricsFile + "\"; using playlist lyrics.", error);
@@ -4719,6 +5155,7 @@ function autoplayCurrentTrack() {
     view.lines.replaceChildren();
     view.rows = [];
     view.activeIndex = -1;
+    view.activeSideIndex = -1;
     const lyrics = Array.isArray(lyricOverride)
       ? lyricOverride
       : (Array.isArray(song[view.songField]) ? song[view.songField] : []);
@@ -4739,15 +5176,48 @@ function autoplayCurrentTrack() {
       const text = typeof lyric === "string" ? lyric : lyric.text;
       if (typeof text !== "string" || !text.trim()) return;
       const line = document.createElement("p");
-      line.className = "lyric-line";
-      line.textContent = text;
+      const isSideLyric = Boolean(lyric.side);
+      line.className = "lyric-line" + (isSideLyric ? " side-lyric" : "");
+      const wordElements = [];
+      const wordTimes = [];
+      const wordSeparators = [];
+      if (Array.isArray(lyric.words) && lyric.words.length) {
+        lyric.words.forEach((word, index) => {
+          const separatorBefore = word.separatorBefore === undefined ? index > 0 : word.separatorBefore;
+          if (separatorBefore) line.appendChild(document.createTextNode(" "));
+          const element = document.createElement("span");
+          element.className = "lyric-word";
+          element.textContent = word.text;
+          wordElements.push(element);
+          wordSeparators.push(separatorBefore);
+          const time = Number(word.time);
+          wordTimes.push(Number.isFinite(time) && time >= 0 ? time : null);
+          line.appendChild(element);
+        });
+      } else {
+        text.split(/\s+/).filter(Boolean).forEach(part => {
+          const separatorBefore = wordElements.length > 0;
+          if (separatorBefore) line.appendChild(document.createTextNode(" "));
+          const word = document.createElement("span");
+          word.className = "lyric-word";
+          word.textContent = part;
+          wordElements.push(word);
+          wordSeparators.push(separatorBefore);
+          wordTimes.push(null);
+          line.appendChild(word);
+        });
+      }
       view.lines.appendChild(line);
       const timestamp = typeof lyric === "string" || lyric.time === undefined
         ? null
         : Number(lyric.time);
       view.rows.push({
         element: line,
-        time: Number.isFinite(timestamp) && timestamp >= 0 ? timestamp : null
+        time: Number.isFinite(timestamp) && timestamp >= 0 ? timestamp : null,
+        wordElements,
+        wordTimes,
+        wordSeparators,
+        side: isSideLyric
       });
     });
 
@@ -4766,18 +5236,290 @@ function autoplayCurrentTrack() {
   }
   function updateLyricsView(view, currentTime) {
     let nextActiveIndex = -1;
+    let nextActiveSideIndex = -1;
     view.rows.forEach((row, index) => {
-      if (row.time !== null && row.time <= currentTime) nextActiveIndex = index;
+      if (row.time !== null && row.time <= currentTime && currentTime < getLyricRowEnd(view, index)) {
+        if (row.side) nextActiveSideIndex = index;
+        else nextActiveIndex = index;
+      }
     });
-    if (nextActiveIndex === view.activeIndex) return;
-    view.rows.forEach((row, index) => row.element.classList.toggle("active", index === nextActiveIndex));
+    const activeIndexChanged = nextActiveIndex !== view.activeIndex;
+    const activeSideIndexChanged = nextActiveSideIndex !== view.activeSideIndex;
+    view.rows.forEach((row, index) => {
+      const isActive = index === nextActiveIndex || index === nextActiveSideIndex;
+      row.element.classList.toggle("active", isActive);
+      let spokenWordCount = 0;
+      const hasWordTimestamps = row.wordTimes.some(time => time !== null);
+      if (hasWordTimestamps) {
+        row.wordElements.forEach((word, wordIndex) => {
+          const wordTime = row.wordTimes[wordIndex];
+          const isSpoken = wordTime !== null && wordTime <= currentTime;
+          word.classList.toggle("is-spoken", isSpoken);
+        });
+      } else if (isActive && row.time !== null && row.wordElements.length) {
+        const followingRow = view.rows.slice(index + 1).find(candidate =>
+          candidate.side === row.side && candidate.time !== null
+        );
+        const interval = followingRow && followingRow.time > row.time
+          ? followingRow.time - row.time
+          : 2;
+        const progress = Math.max(0, Math.min(1, (currentTime - row.time) / interval));
+        spokenWordCount = Math.min(row.wordElements.length, Math.floor(progress * row.wordElements.length) + 1);
+        row.wordElements.forEach((word, wordIndex) => {
+          const isSpoken = wordIndex < spokenWordCount;
+          word.classList.toggle("is-spoken", isSpoken);
+        });
+      } else {
+        row.wordElements.forEach(word => word.classList.remove("is-spoken"));
+      }
+    });
     view.activeIndex = nextActiveIndex;
-    if (nextActiveIndex >= 0) {
+    view.activeSideIndex = nextActiveSideIndex;
+    if (activeIndexChanged && nextActiveIndex >= 0) {
       view.rows[nextActiveIndex].element.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    } else if (activeSideIndexChanged && nextActiveSideIndex >= 0) {
+      view.rows[nextActiveSideIndex].element.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
+  }
+  function getLyricRowEnd(view, index) {
+    const row = view.rows[index];
+    const followingRow = view.rows.slice(index + 1).find(candidate =>
+      candidate.side === row.side && candidate.time !== null && candidate.time > row.time
+    );
+    if (followingRow) return followingRow.time;
+    if (row.wordTimes.some(time => time !== null)) {
+      const lastWordTime = row.wordTimes.reduce((latest, time) =>
+        time !== null && time > latest ? time : latest, row.time
+      );
+      return lastWordTime + 0.8;
+    }
+    return row.time + 2;
+  }
+  function updateBackgroundLyric(currentTime) {
+    const song = playlist[current];
+    if (!lyricsPopUpEnabled || audio.paused || audio.ended
+      || !song) {
+      clearBackgroundLyric();
+      return;
+    }
+
+    const view = lyricViews[0];
+    [
+      { key: "main", side: false },
+      { key: "side", side: true }
+    ].forEach(track => {
+      let activeRowIndex = -1;
+      view.rows.forEach((row, index) => {
+        if (row.side === track.side && row.time !== null && row.time <= currentTime
+          && currentTime < getLyricRowEnd(view, index)) {
+          activeRowIndex = index;
+        }
+      });
+
+      let stage = backgroundLyricStages[track.key];
+      if (activeRowIndex < 0) {
+        if (stage) stage.remove();
+        backgroundLyricStages[track.key] = null;
+        backgroundLyricKeys[track.key] = "";
+        return;
+      }
+
+      const row = view.rows[activeRowIndex];
+      const rowEnd = getLyricRowEnd(view, activeRowIndex);
+      const key = song.src + ":" + track.key + ":" + String(row.time) + ":" + activeRowIndex;
+      if (!stage || backgroundLyricKeys[track.key] !== key) {
+        if (stage) stage.remove();
+        stage = document.createElement("div");
+        stage.className = "background-lyric-stage"
+          + (track.side ? " side-lyric-stage" : "");
+        const label = document.createElement("span");
+        label.className = "background-lyric-label";
+        label.textContent = track.side ? "SIDE LYRIC" : "BACKGROUND LYRIC";
+        const line = document.createElement("div");
+        line.className = "background-lyric-line";
+        line.setAttribute("aria-label", row.wordElements.map((word, index) =>
+          (index > 0 && row.wordSeparators[index] ? " " : "") + word.textContent
+        ).join(""));
+        const wordEntities = [];
+        const wordGroups = [];
+        let wordGroup = null;
+        row.wordElements.forEach((word, index) => {
+          if (!wordGroup || row.wordSeparators[index]) {
+            const groupElement = document.createElement("span");
+            groupElement.className = "background-lyric-word-group";
+            groupElement.style.setProperty(
+              "--background-group-offset-x",
+              Math.round((Math.random() - 0.5) * 12) + "px"
+            );
+            groupElement.style.setProperty(
+              "--background-group-offset-y",
+              Math.round((Math.random() - 0.5) * 16) + "px"
+            );
+            groupElement.style.setProperty(
+              "--background-word-idle-delay",
+              (-((wordGroups.length % 8) * 0.24)).toFixed(2) + "s"
+            );
+            wordGroup = { element: groupElement, words: [] };
+            wordGroups.push(wordGroup);
+            line.appendChild(groupElement);
+          }
+          const backgroundWord = document.createElement("span");
+          backgroundWord.className = "background-lyric-word";
+          const glyph = document.createElement("span");
+          glyph.className = "background-lyric-word-glyph";
+          glyph.textContent = word.textContent;
+          backgroundWord.appendChild(glyph);
+          wordGroup.element.appendChild(backgroundWord);
+          const wordEntity = {
+            element: backgroundWord,
+            time: row.wordTimes[index],
+            group: wordGroup
+          };
+          wordEntities.push(wordEntity);
+          wordGroup.words.push(wordEntity);
+        });
+        const shownIconTypes = new Set();
+        const brittleWordGroup = wordGroups.find(group =>
+          getBackgroundLyricIconWord(group) === "brittle"
+        );
+        const hasHeartAndBrittle = Boolean(brittleWordGroup)
+          && wordGroups.some(group => getBackgroundLyricIconWord(group) === "heart");
+        const manuallyCrackableHearts = song.src === "songs/mysong2.mp3";
+        wordGroups.forEach(group => {
+          const iconType = getBackgroundLyricIconType(group);
+          if (!iconType || shownIconTypes.has(iconType) || shownIconTypes.size >= 2) return;
+          const isManualHeart = iconType === "heart" && manuallyCrackableHearts;
+          const isCrackableHeart = iconType === "heart" && (hasHeartAndBrittle || isManualHeart);
+          const icon = document.createElement("span");
+          icon.className = "background-lyric-symbol"
+            + (iconType === "heart" ? " heart-lyric-symbol" : "")
+            + (isManualHeart ? " clickable-heart" : "");
+          if (isManualHeart) {
+            icon.setAttribute("role", "button");
+            icon.setAttribute("aria-label", "Crack heart");
+            icon.setAttribute("aria-pressed", "false");
+            icon.tabIndex = -1;
+            icon.addEventListener("click", () => {
+              const cracked = icon.classList.toggle("cracked");
+              icon.setAttribute("aria-pressed", String(cracked));
+              icon.setAttribute("aria-label", cracked ? "Repair heart" : "Crack heart");
+            });
+            icon.addEventListener("keydown", event => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                icon.click();
+              }
+            });
+          } else {
+            icon.setAttribute("aria-hidden", "true");
+          }
+          icon.innerHTML = isCrackableHeart
+            ? backgroundLyricCrackableHeartSvg
+            : backgroundLyricIconSvg[iconType];
+          if (iconType === "heart" && hasHeartAndBrittle) {
+            const burst = document.createElement("span");
+            burst.className = "background-lyric-heart-burst";
+            burst.setAttribute("aria-hidden", "true");
+            ["one", "two", "three"].forEach(name => {
+              const heart = document.createElement("span");
+              heart.className = "background-lyric-heart-spark heart-spark-" + name;
+              heart.textContent = "♥";
+              burst.appendChild(heart);
+            });
+            icon.appendChild(burst);
+          }
+          group.element.appendChild(icon);
+          group.symbol = icon;
+          if (iconType === "heart" && hasHeartAndBrittle) {
+            group.crackTrigger = brittleWordGroup;
+          }
+          shownIconTypes.add(iconType);
+        });
+        stage.append(label, line);
+        stage.wordEntities = wordEntities;
+        stage.wordGroups = wordGroups;
+        lyricPopUpLayer.appendChild(stage);
+        backgroundLyricStages[track.key] = stage;
+        backgroundLyricKeys[track.key] = key;
+      }
+
+      const backgroundWords = stage.wordEntities;
+      const rowDuration = Math.max(0.12, rowEnd - row.time);
+      const fadeDuration = Math.min(0.35, rowDuration * 0.25);
+      const fadeStart = rowEnd - fadeDuration;
+      const fadeProgress = Math.max(0, Math.min(1, (currentTime - fadeStart) / fadeDuration));
+      stage.style.opacity = (1 - fadeProgress).toFixed(3);
+      let activeWordIndex = -1;
+      backgroundWords.forEach((word, index) => {
+        if (word.time !== null && word.time <= currentTime) activeWordIndex = index;
+      });
+      backgroundWords.forEach((word, index) => {
+        const wordTime = word.time;
+        word.element.classList.toggle("spoken", wordTime === null || wordTime <= currentTime);
+        word.element.classList.toggle("current", index === activeWordIndex);
+      });
+      stage.wordGroups.forEach(group => {
+        const isSpoken = group.words.some(word =>
+          word.time === null || word.time <= currentTime
+        );
+        group.element.classList.toggle("spoken", isSpoken);
+        if (group.symbol) {
+          group.symbol.classList.toggle("visible", isSpoken);
+          if (group.symbol.classList.contains("clickable-heart")) {
+            group.symbol.tabIndex = isSpoken ? 0 : -1;
+          }
+          if (group.crackTrigger) {
+            const brittleIsSpoken = group.crackTrigger.words.some(word =>
+              word.time === null || word.time <= currentTime
+            );
+            group.symbol.classList.toggle("cracked", brittleIsSpoken);
+          }
+        }
+        group.element.style.setProperty("--background-word-scale", "1");
+      });
+      if (activeWordIndex >= 0 && lyricPopUpMotionAllowed && lyricWordMotionEnabled) {
+        const activeGroup = backgroundWords[activeWordIndex].group;
+        const wordStart = activeGroup.words.find(word => word.time !== null)?.time ?? row.time;
+        const groupIndex = stage.wordGroups.indexOf(activeGroup);
+        let wordEnd = null;
+        for (let nextIndex = groupIndex + 1; nextIndex < stage.wordGroups.length; nextIndex++) {
+          const nextWord = stage.wordGroups[nextIndex].words.find(word =>
+            word.time !== null && word.time > wordStart
+          );
+          if (nextWord) {
+            wordEnd = nextWord.time;
+            break;
+          }
+        }
+        if (wordEnd === null) wordEnd = rowEnd;
+        const duration = Math.max(0.12, wordEnd - wordStart);
+        const progress = Math.max(0, Math.min(1, (currentTime - wordStart) / duration));
+        const maximumScale = 1.04 + Math.min(0.04, duration * 0.06);
+        const scale = 1 + (maximumScale - 1) * progress;
+        activeGroup.element.style.setProperty("--background-word-scale", scale.toFixed(3));
+      }
+    });
   }
   function updateLyrics(currentTime) {
     lyricViews.forEach(view => updateLyricsView(view, currentTime));
+    updateBackgroundLyric(currentTime);
+  }
+  let lyricSyncFrame = 0;
+  function updateLyricsWhilePlaying() {
+    lyricSyncFrame = 0;
+    if (audio.paused || audio.ended) return;
+    updateLyrics(audio.currentTime);
+    lyricSyncFrame = window.requestAnimationFrame(updateLyricsWhilePlaying);
+  }
+  function startLyricSync() {
+    if (!lyricSyncFrame && !audio.paused && !audio.ended) {
+      lyricSyncFrame = window.requestAnimationFrame(updateLyricsWhilePlaying);
+    }
+  }
+  function stopLyricSync() {
+    if (!lyricSyncFrame) return;
+    window.cancelAnimationFrame(lyricSyncFrame);
+    lyricSyncFrame = 0;
   }
   function renderArtists() {
     const artists = [...new Set(playlist.map(getArtistName))];
@@ -5417,6 +6159,9 @@ function autoplayCurrentTrack() {
     audioPlayRequest++;
     current = (i + playlist.length) % playlist.length;
     const song = playlist[current];
+    if (song.src !== firstSongSource) hideFirstSongUmbrella();
+    updatePopUpAvailability();
+    clearBackgroundLyric();
     if (location.protocol === "file:") {
       audio.pause();
       audio.removeAttribute("src");
@@ -5546,8 +6291,7 @@ function autoplayCurrentTrack() {
     if (!audio.src) load(current);
     if (audio.paused) {
       if (!art.classList.contains("has-record-on-turntable")) {
-        playbackMessage.textContent = "Double-click a playlist cover to pop it out, click its sleeve to eject the record, then drag the record onto the turntable to play.";
-        playbackMessage.hidden = false;
+        autoplayCurrentTrack();
         return;
       }
       playAudio();
@@ -5649,15 +6393,20 @@ function autoplayCurrentTrack() {
     autoplayButton.hidden = true;
     art.classList.add("is-playing");
     lyricViews.forEach(view => view.panel.classList.add("is-playing"));
+    updateBackgroundLyric(audio.currentTime || 0);
+    startLyricSync();
     const vinyl = art.querySelector(".vinyl-disc");
     if (vinyl) vinyl.setAttribute("aria-label", "Record playing on the turntable");
     if (playlist[current] && playlist[current].ambientEffect === "blossoms") startButterflyFlight();
     else stopButterflyFlight();
   });
   function showPlaybackStopped() {
+    stopLyricSync();
+    hideFirstSongUmbrella();
     toggle.textContent = "▶";
     art.classList.remove("is-playing");
     lyricViews.forEach(view => view.panel.classList.remove("is-playing"));
+    clearBackgroundLyric();
     const vinyl = art.querySelector(".vinyl-disc");
     if (vinyl) vinyl.setAttribute("aria-label", "Record on turntable; use the play control to play");
   }
@@ -5749,8 +6498,8 @@ function autoplayCurrentTrack() {
   const qrAudio = qrMakeField("Audio file (MP3 recommended)", "file"); qrAudio.input.accept = "audio/*"; qrAudio.input.required = true;
   const qrCover = qrMakeField("Song cover", "file"); qrCover.input.accept = "image/*";
   const qrArtistImage = qrMakeField("Artist picture (optional)", "file"); qrArtistImage.input.accept = "image/*";
-  const qrLyrics = qrMakeField("Original lyrics file (optional .txt or .lrc)", "file"); qrLyrics.input.accept = ".txt,.lrc,text/plain";
-  const qrTranslation = qrMakeField("Translated lyrics file (optional .txt or .lrc)", "file"); qrTranslation.input.accept = ".txt,.lrc,text/plain";
+  const qrLyrics = qrMakeField("Original lyrics (.txt or word-timed Enhanced LRC .lrc)", "file"); qrLyrics.input.accept = ".txt,.lrc,text/plain";
+  const qrTranslation = qrMakeField("Translated lyrics (.txt or word-timed Enhanced LRC .lrc)", "file"); qrTranslation.input.accept = ".txt,.lrc,text/plain";
   const qrDrop = document.createElement("div");
   qrDrop.textContent = "Or drag an MP3 and image files here";
   qrDrop.style.cssText = "padding:18px;border:2px dashed #aaa;border-radius:12px;text-align:center;color:#666;background:#fff8;";
@@ -5958,6 +6707,8 @@ function autoplayCurrentTrack() {
 
   drawSpectrum();
   loadLyricsMode();
+  loadLyricWordMotionPreference();
+  loadLyricsPopUpPreference();
   renderArtists();
   load(0);
 </script>

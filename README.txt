@@ -56,27 +56,52 @@ QR MUSIC PLAYER — STARTER PROJECT
    The Original lyrics and Translation panels can each be moved by dragging anywhere
    except their controls, and resized from the bottom-right handle (or with arrow keys
    after focusing it); their positions and sizes are saved in this browser. Use each
-   panel's Edit button to paste plain text or timestamped LRC lines such as
-   [00:12.50] Your lyric line, then select Apply. Edited lyrics are saved separately
-   in this browser for each song. Use Write to index.html to choose the project file
+   panel's Edit button to paste plain text or LRC. Standard line-synced LRC uses
+   [00:12.50] Your lyric line; Enhanced LRC adds a timestamp before each word, e.g.
+   [00:12.50]<00:12.50>Your <00:12.80>word. Select Apply to preview it. Edited
+   lyrics are saved separately in this browser for each song. Use Write to index.html
+   to choose the project file
    and embed that lyric version in the selected song's playlist entry. This clears
    that lyric type's external file reference so the embedded lyrics load on future
-   visits. Only songs already listed in the file can be written this way. Timestamped
-   LRC lines highlight accurately as the song plays. Lyrics turn white during playback
-   and dim again when paused;
-   plain-text lyrics do not highlight individual lines without timestamps.
+   visits. Only songs already listed in the file can be written this way.
+   Standard LRC highlights by line and estimates word timing between line timestamps.
+   Enhanced LRC word timestamps provide precise word-by-word highlighting. Lyrics
+   brighten during playback and dim again when paused; plain-text lyrics do not sync.
    Lyrics are hidden by default. Use the Show lyrics menu to choose the original,
    translation, both, or neither; each panel's × button closes it, and closing one
    while both are shown leaves the other open. Manual choices are saved in this
-   browser. Inactive lyric lines are dimmed, while the active timestamped line is
-   white.
-   The first song's default lyrics are stored in
-   `lyrics/linger-in-the-rain-original.txt` and
+   browser. Unspoken words stay dim; words brighten as they are sung.
+   Choose Original only in Show lyrics to display the main lyric panel. Turn Pop Up
+   on while playing a song with timed lyrics to show separate words over the background.
+   Each LRC-timed word is its own element, arranged in reading order from left to
+   right and wrapping from top to bottom, with small random offsets and extra
+   spacing to keep the line readable. Words use a brighter version of the song's
+   accent color, make one smooth rise-and-settle animation when they appear, then
+   gently drift up and down while their bright blue color subtly shifts. Fragments
+   of the same word share an aligned baseline and move together, while the lyric
+   panel keeps complete words readable. The background calls out each Enhanced-LRC
+   fragment at its own timestamp. The fragments stay close together as the complete
+   word gently grows during its timed hold.    The setting is saved in this browser; the toggle is disabled for songs without
+   a timed lyric file. Each line fades at the next
+   timestamp in its own lane, so main and side lyrics do not cut each other off.
+   Parenthesized LRC runs appear as a distinct side-lyric lane. Main and side
+   lyrics follow their own timestamps, so overlapping lines can play together in
+   both the lyric panel and the background popup.
+   In Enhanced LRC, spaces separate word entities; adjacent timed fragments without
+   a space are grouped as one word.
+   Original timed lyrics for the eight playlist songs are stored in
+   `LRC lyric/mysong1.lrc` through `LRC lyric/mysong8.lrc` and linked from the
+   matching playlist entries. Direct `file://` pages use the bundled
+   `LRC lyric/embedded-lrc.js`, so browser file-read restrictions do not remove
+   lyric timing. After editing an LRC file, run
+   `powershell -ExecutionPolicy Bypass -File "LRC lyric\update-embedded-lrc.ps1"`
+   to refresh that bundle. When served over HTTP, the linked LRC files load directly.
+   The first song's translation is stored in
    `lyrics/linger-in-the-rain-translation.txt`. Configure file-backed lyrics with
-   `lyricsFile` and `translatedLyricsFile` in a playlist entry. Files load when
-   that browser has no saved edit; browser edits take precedence. The first song
-   also has built-in playlist copies as a fallback if the browser blocks reading
-   the text files. Keep those arrays in sync if you edit the default lyric files.
+   `lyricsFile` and `translatedLyricsFile` in a playlist entry. Browser edits take
+   precedence over linked files on HTTP pages. The first two songs have built-in
+   lyrics as a fallback, but those copies are not automatically synced with the LRC
+   files.
    Other songs can use `lyrics` and `translatedLyrics` arrays. The saved files are
    plain text. Add LRC timestamps such as `[00:12.50] Your lyric line` to sync
    lines accurately; every line needs a timestamp for consistent highlighting.
@@ -86,7 +111,7 @@ QR MUSIC PLAYER — STARTER PROJECT
      script from songs/ only when needed, keeping the initial JavaScript small.
 4. To share the player with GitHub Pages:
    - Create a GitHub repository and add the contents of this folder to its root
-     (index.html, songs/, cover/, artists/, and lyrics/).
+     (index.html, songs/, cover/, artists/, lyrics/, and LRC lyric/).
    - In the repository, open Settings > Pages, choose deployment from a branch,
      select the main branch and root folder, then save.
    - Once GitHub Pages finishes publishing, open the URL it provides. The repository
