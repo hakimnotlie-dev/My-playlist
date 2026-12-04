@@ -219,6 +219,7 @@
     .background-lyric-stage { position:absolute; inset:0; opacity:1; transition:opacity .3s linear; animation:backgroundLyricEnter .3s ease-out; }
     .background-lyric-label { position:absolute; top:14px; left:50%; color:rgba(255,255,255,.72); font-size:10px; font-weight:750; letter-spacing:.2em; text-shadow:0 2px 6px rgba(0,0,0,.9); transform:translateX(-50%); }
     .background-lyric-line { position:absolute; top:50%; left:50%; display:flex; flex-wrap:wrap; justify-content:center; align-content:center; align-items:baseline; gap:clamp(12px,1.8vw,22px) clamp(20px,3vw,40px); width:min(92vw,1200px); max-height:74vh; overflow:visible; color:#fff; font-size:clamp(22px,4.2vw,56px); font-weight:850; line-height:1.22; text-align:center; text-shadow:0 3px 12px rgba(0,0,0,.58),0 0 20px rgba(0,0,0,.22); transform:translate(-50%,-50%); }
+    .background-lyric-line.featured-adored-line { width:min(96vw,1600px); gap:clamp(10px,1.6vw,28px); font-size:clamp(30px,5.5vw,80px); }
     .background-lyric-stage.side-lyric-stage .background-lyric-label { top:40px; }
     .background-lyric-stage.side-lyric-stage .background-lyric-line { top:75%; font-size:clamp(18px,3.2vw,42px); }
     .background-lyric-word-group { position:relative; display:inline-flex; align-items:baseline; column-gap:1px; white-space:nowrap; transform:translate(var(--background-group-offset-x,0px),var(--background-group-offset-y,0px)) scale(var(--background-word-scale,1)); transform-origin:center; transition:transform .26s ease-out; }
@@ -5337,9 +5338,14 @@ function autoplayCurrentTrack() {
         label.textContent = track.side ? "SIDE LYRIC" : "BACKGROUND LYRIC";
         const line = document.createElement("div");
         line.className = "background-lyric-line";
-        line.setAttribute("aria-label", row.wordElements.map((word, index) =>
+        const lineText = row.wordElements.map((word, index) =>
           (index > 0 && row.wordSeparators[index] ? " " : "") + word.textContent
-        ).join(""));
+        ).join("");
+        const isFeaturedAdoredLine = song.src === "songs/mysong2.mp3"
+          && lineText.replace(/[^\w]+/g, " ").trim().toLowerCase()
+            === "would i have adored you with my all";
+        line.setAttribute("aria-label", lineText);
+        line.classList.toggle("featured-adored-line", isFeaturedAdoredLine);
         const wordEntities = [];
         const wordGroups = [];
         let wordGroup = null;
@@ -5347,6 +5353,10 @@ function autoplayCurrentTrack() {
           if (!wordGroup || row.wordSeparators[index]) {
             const groupElement = document.createElement("span");
             groupElement.className = "background-lyric-word-group";
+            if (isFeaturedAdoredLine
+              && word.textContent.replace(/[^\w]+/g, "").toLowerCase() === "all") {
+              groupElement.classList.add("featured-final-all-word");
+            }
             groupElement.style.setProperty(
               "--background-group-offset-x",
               Math.round((Math.random() - 0.5) * 12) + "px"
@@ -5494,7 +5504,10 @@ function autoplayCurrentTrack() {
         if (wordEnd === null) wordEnd = rowEnd;
         const duration = Math.max(0.12, wordEnd - wordStart);
         const progress = Math.max(0, Math.min(1, (currentTime - wordStart) / duration));
-        const maximumScale = 1.04 + Math.min(0.04, duration * 0.06);
+        const isFinalAllWord = activeGroup.element.classList.contains("featured-final-all-word");
+        const maximumScale = isFinalAllWord
+          ? 1.7 + Math.min(0.2, duration * 0.08)
+          : 1.04 + Math.min(0.04, duration * 0.06);
         const scale = 1 + (maximumScale - 1) * progress;
         activeGroup.element.style.setProperty("--background-word-scale", scale.toFixed(3));
       }
