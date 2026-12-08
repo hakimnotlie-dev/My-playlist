@@ -57,8 +57,11 @@ QR MUSIC PLAYER — STARTER PROJECT
    except their controls, and resized from the bottom-right handle (or with arrow keys
    after focusing it); their positions and sizes are saved in this browser. Use each
    panel's Edit button to paste plain text or LRC. Standard line-synced LRC uses
-   [00:12.50] Your lyric line; Enhanced LRC adds a timestamp before each word, e.g.
-   [00:12.50]<00:12.50>Your <00:12.80>word. Select Apply to preview it. Edited
+   [00:12.50] Your lyric line. In Enhanced LRC, <timestamps> mark line/word/syllable
+   starts, while [timestamp] ends the previous lyric line. For example:
+   <00:12.50>Your <00:12.80>word followed by
+   [00:14.00]<00:14.00>Next line. This allows adjacent main and parenthesized side
+   lines to overlap without shifting either timestamp. Select Apply to preview it. Edited
    lyrics are saved separately in this browser for each song. Use Write to index.html
    to choose the project file
    and embed that lyric version in the selected song's playlist entry. This clears
@@ -81,9 +84,10 @@ QR MUSIC PLAYER — STARTER PROJECT
    of the same word share an aligned baseline and move together, while the lyric
    panel keeps complete words readable. The background calls out each Enhanced-LRC
    fragment at its own timestamp. The fragments stay close together as the complete
-   word gently grows during its timed hold.    The setting is saved in this browser; the toggle is disabled for songs without
-   a timed lyric file. Each line fades at the next
-   timestamp in its own lane, so main and side lyrics do not cut each other off.
+   word gently grows during its timed hold. The setting is saved in this browser; the toggle is disabled for songs without
+   a timed lyric file. An explicit [timestamp] ends the preceding line; when an
+   explicit end is unavailable, existing same-lane timing fallback is used. Main and
+   side lyrics do not cut each other off.
    Parenthesized LRC runs appear as a distinct side-lyric lane. Main and side
    lyrics follow their own timestamps, so overlapping lines can play together in
    both the lyric panel and the background popup.

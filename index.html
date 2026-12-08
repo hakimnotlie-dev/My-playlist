@@ -103,6 +103,48 @@
     #rainCanvas.active { opacity:1; }
     body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 115%,rgba(170,220,255,.16),transparent 38%); transition:opacity .8s ease; }
     body.rainy::after { opacity:1; }
+    #hoiAnScenery { position:fixed; z-index:0; inset:0; overflow:hidden; pointer-events:none; opacity:0; transition:opacity .8s ease; isolation:isolate; background:radial-gradient(ellipse at 72% 14%,rgba(244,232,206,.92),transparent 32%),linear-gradient(138deg,#F4E8CE 0%,#D9AE55 36%,#B83A32 64%,#593B2D 82%,#252D3A 100%); }
+    #hoiAnScenery > * { position:absolute; }
+    body.hoi-an-bridge-theme #hoiAnScenery { opacity:1; }
+    body.hoi-an-night-theme #hoiAnScenery { background:radial-gradient(ellipse at 76% 16%,rgba(217,174,85,.34),transparent 26%),linear-gradient(150deg,#252D3A 0%,#593B2D 52%,#B83A32 100%); }
+    #hoiAnScenery::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(37,45,58,.78) 0%,rgba(37,45,58,.55) 18%,rgba(37,45,58,.2) 38%,transparent 56%),radial-gradient(ellipse at 50% 0,rgba(244,232,206,.12),transparent 54%); }
+    #hoiAnScenery::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(37,45,58,.08),transparent 48%,rgba(37,45,58,.2)); }
+    #hoiAnScenery #hoiAnBackgroundFireworks { inset:0; z-index:1; overflow:hidden; pointer-events:none; }
+    #hoiAnBackgroundFireworks .hoi-firework-burst { opacity:.62; transform:scale(.72); }
+    #hoiAnFireworks { position:fixed; z-index:9; inset:0; overflow:hidden; pointer-events:none; opacity:0; transition:opacity .45s ease; }
+    body.hoi-an-bridge-theme #hoiAnFireworks { opacity:1; }
+    .hoi-firework-burst { position:absolute; width:0; height:0; color:var(--firework-color,#ffe7a0); }
+    .hoi-firework-flight { position:absolute; left:0; top:0; animation:hoi-firework-rise .56s cubic-bezier(.2,.62,.32,1) forwards; }
+    .hoi-firework-rocket { position:absolute; left:-3px; top:-4px; width:6px; height:10px; border-radius:50%; background:#fff9df; box-shadow:0 0 8px 3px var(--firework-color),0 0 18px 6px rgba(255,255,255,.5); }
+    .hoi-firework-rocket::after { content:""; position:absolute; left:1px; top:7px; width:3px; height:var(--trail-y); border-radius:50%; background:linear-gradient(to bottom,rgba(255,249,223,.62),currentColor 14%,transparent 70%); opacity:.48; }
+    .hoi-firework-spark { position:absolute; left:-3px; top:-3px; width:6px; height:6px; border-radius:50%; background:#fff8dc; box-shadow:0 0 9px 3px var(--firework-color); opacity:0; animation:hoi-firework-shape 1.6s cubic-bezier(.15,.65,.22,1) var(--spark-delay,0s) forwards; }
+    @keyframes hoi-firework-rise { from { transform:translateY(var(--flight-y)); } to { transform:translateY(0); } }
+    @keyframes hoi-firework-shape { 0% { opacity:0; transform:translate(0,0) scale(.2); } 8% { opacity:1; transform:translate(0,0) scale(1.5); } 46% { opacity:1; transform:translate(var(--spark-x),var(--spark-y)) scale(1); } 100% { opacity:0; transform:translate(var(--spark-x),var(--spark-y)) scale(.65); } }
+    .hoi-an-lantern-string { left:-5%; top:calc(var(--string-top,-4vh) + 7vh); width:110%; height:var(--string-sag,22vh); border-bottom:2px solid #593B2D; border-radius:50%; filter:drop-shadow(0 0 2px rgba(244,232,206,.78)) drop-shadow(0 1px 3px rgba(37,45,58,.8)); opacity:var(--string-opacity,1); }
+    .hoi-lantern { --lantern-color:#B83A32; --lantern-light:#D9AE55; --lantern-glow-rgb:217,174,85; --drop-length:73px; --lantern-scale:.42; --lantern-glow:1.25; --swing-angle:4deg; position:absolute; left:var(--lantern-x,10%); top:calc(var(--string-y,12vh) + var(--drop-length) + 7vh); width:100px; height:190px; display:flex; flex-direction:column; align-items:center; transform-origin:50% calc(0px - var(--drop-length)); transform:scale(var(--lantern-scale)); animation:hoi-lantern-swing 4s ease-in-out var(--swing-delay,0s) infinite; filter:drop-shadow(0 0 48px rgba(var(--lantern-glow-rgb),var(--lantern-glow))) drop-shadow(0 0 88px rgba(var(--lantern-glow-rgb,217,174,85),.46)); opacity:var(--lantern-opacity,1); }
+    .hoi-lantern::before { content:""; position:absolute; top:calc(0px - var(--drop-length)); left:50%; width:2px; height:calc(var(--drop-length) + 3px); background:linear-gradient(#593B2D,#D9AE55); transform:translateX(-50%); }
+    .hoi-lantern-cap { position:relative; z-index:2; width:39px; height:12px; margin-top:2px; border-radius:50% 50% 20% 20%; background:linear-gradient(90deg,#593B2D,#D9AE55,#593B2D); box-shadow:0 2px 5px #252D3A; }
+    .hoi-lantern-body { position:relative; width:88px; height:125px; overflow:hidden; border:2px solid rgba(255,248,226,.92); border-radius:48% 48% 45% 45% / 20% 20% 20% 20%; background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(89,59,45,.28) 11px,rgba(244,232,206,.22) 13px),radial-gradient(ellipse at 50% 45%,#fff9e7 0%,var(--lantern-light) 13%,var(--lantern-color) 58%,#593B2D 100%); box-shadow:inset 7px 0 16px rgba(255,255,255,.45),inset -8px 0 12px rgba(37,45,58,.24),0 0 58px rgba(var(--lantern-glow-rgb),.96),0 0 100px rgba(var(--lantern-glow-rgb),.6); }
+    .hoi-lantern-body::before { content:""; position:absolute; inset:8px 17px; border-radius:50%; background:linear-gradient(110deg,transparent 8%,rgba(255,255,255,.04) 30%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.12) 60%,transparent 82%); background-size:220% 100%; animation:hoi-lantern-shimmer 3.2s ease-in-out infinite; }
+    #hoiAnScenery .hoi-lantern { filter:drop-shadow(0 0 12px rgba(var(--lantern-glow-rgb),.34)) drop-shadow(0 0 24px rgba(var(--lantern-glow-rgb),.16)); }
+    #hoiAnScenery .hoi-lantern-body { box-shadow:inset 5px 0 8px rgba(255,255,255,.2),inset -5px 0 8px rgba(37,45,58,.22),0 0 14px rgba(var(--lantern-glow-rgb),.42),0 0 24px rgba(var(--lantern-glow-rgb),.18); }
+    #hoiAnScenery .hoi-lantern-body::before { animation:none; background-position:50% 0; opacity:.62; }
+    .hoi-lantern-body::after { content:""; position:absolute; inset:0; border-radius:inherit; background:repeating-linear-gradient(180deg,transparent 0 23px,rgba(89,59,45,.25) 24px,rgba(244,232,206,.35) 25px); }
+    .hoi-lantern-bottom { position:relative; z-index:2; width:37px; height:10px; margin-top:-2px; border-radius:15% 15% 50% 50%; background:linear-gradient(90deg,#593B2D,#D9AE55,#593B2D); }
+    .hoi-lantern-tassel { position:relative; width:2px; height:22px; background:linear-gradient(#D9AE55,#593B2D); }
+    .hoi-lantern-tassel::after { content:""; position:absolute; left:-4px; bottom:0; width:10px; height:8px; border-radius:50%; background:#D9AE55; }
+    .hoi-lantern.gold { --lantern-color:#D9AE55; --lantern-light:#F4E8CE; }
+    .hoi-lantern.green { --lantern-color:#278B68; --lantern-light:#B9F2C7; --lantern-glow-rgb:102,255,176; }
+    .hoi-lantern.blue { --lantern-color:#2878A8; --lantern-light:#BDEBFF; --lantern-glow-rgb:104,205,255; }
+    .hoi-lantern.teal { --lantern-color:#267A75; --lantern-light:#A9E2BD; --lantern-glow-rgb:110,240,215; }
+    @keyframes hoi-lantern-shimmer { 0%,18% { background-position:150% 0; opacity:.55; } 58%,100% { background-position:-120% 0; opacity:1; } }
+    @keyframes hoi-lantern-swing { 0%,100% { transform:scale(var(--lantern-scale,.42)) rotate(calc(-1 * var(--swing-angle,4deg))); } 50% { transform:scale(var(--lantern-scale,.42)) rotate(var(--swing-angle,4deg)); } }
+    #hoiAnForeground { position:fixed; z-index:6; inset:0; overflow:hidden; pointer-events:none; opacity:0; transition:opacity .8s ease; }
+    body.hoi-an-bridge-theme #hoiAnForeground { opacity:1; }
+    #hoiAnForeground .hoi-an-lantern-string { position:absolute; }
+    #hoiAnForeground .hoi-lantern { left:var(--lantern-x,calc(50% + 155px)); --string-y:var(--foreground-string-y,8vh); --drop-length:var(--foreground-drop-length,128px); --lantern-scale:var(--foreground-scale,.78); --lantern-opacity:var(--foreground-opacity,.82); --lantern-glow:var(--foreground-glow,1.3); }
+    @media (max-width:600px) { #hoiAnForeground .hoi-lantern { --lantern-scale:.82; --lantern-opacity:.76; } #hoiAnForeground .hoi-lantern--hero { left:var(--lantern-x,calc(50% + 76px)); --drop-length:var(--foreground-drop-length,100px); } }
+    @media (prefers-reduced-motion:reduce) { .hoi-lantern { animation:none; transform:scale(var(--lantern-scale,.42)); } }
     #lightningFlash { position:fixed; inset:0; z-index:0; pointer-events:none; background:rgba(195,220,255,.12); opacity:0; }
     #lightningFlash.flash { animation:softLightning .32s ease-out forwards; }
     #uiWaterCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; opacity:0; transition:opacity .6s ease; }
@@ -132,10 +174,10 @@
     .share-actions button { flex:1; min-height:40px; border-radius:10px; background:#343a32; color:white; }
     .share-actions .secondary { background:#e9ece5; color:#20211f; }
     main { z-index:1; }
-    main { --ui-width:440px; position:relative; width:min(var(--ui-width),calc(100vw - 48px)); cursor:grab; user-select:none; touch-action:none; will-change:transform; transition:width .32s cubic-bezier(.22,1,.36,1),filter .2s ease; }
+    main { --ui-width:440px; position:relative; width:min(var(--ui-width),calc(100vw - 48px)); interpolate-size:allow-keywords; cursor:grab; user-select:none; touch-action:none; will-change:transform; transition:width .56s cubic-bezier(.16,1,.3,1),filter .2s ease; }
     main.dragging { cursor:grabbing; filter:drop-shadow(0 18px 24px rgba(32,33,31,.16)); }
     main button, main input, main select, main form { touch-action:auto; }
-    main.compact { --ui-width:260px; }
+    main.compact { --ui-width:240px; width:240px; }
     main.compact .eyebrow,
     main.compact h1,
     main.compact .sub,
@@ -143,16 +185,18 @@
     main.compact .artists,
     main.compact .tracks,
     main.compact footer,
-    main.compact .times { display:none; }
-    main.compact .player { border-radius:28px; padding:10px; }
-    main.compact .art { border-radius:20px; margin-bottom:8px; }
+    main.compact .times,
+    main.compact .tracklist-head,
+    main.compact .player > :not(.art):not(.controls) { display:none; }
+    main.compact .player { width:240px; height:136px; min-height:136px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:18px; border-radius:26px; padding:12px; }
+    main.compact .art { flex:0 0 108px; width:108px; height:108px; aspect-ratio:1; border-radius:18px; margin:0; }
     main.compact .trackline { gap:8px; margin:4px 2px; }
     main.compact .trackline strong { font-size:14px; }
     main.compact .trackline span { font-size:11px; }
     main.compact .progress-area { margin-top:6px !important; }
-    main.compact .controls { gap:10px; margin:8px 0 2px; }
-    main.compact .play { width:46px; height:46px; font-size:18px; }
-    main.compact .transport { font-size:19px; padding:6px; }
+    main.compact .controls { gap:0; flex:0 0 auto; justify-content:center; margin:0; }
+    main.compact .controls .transport { display:none; }
+    main.compact .play { width:58px; height:58px; font-size:22px; }
     main.compact .playback-options { gap:6px; margin:4px 0 8px; }
     main.compact .playback-options button { min-height:32px; padding:6px; font-size:11px; }
     main.compact .lyrics-mode-control { flex-direction:column; gap:4px; margin:4px 0 0; padding:6px; }
@@ -161,8 +205,8 @@
     .eyebrow { color:var(--muted); font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
     h1 { font-size:30px; line-height:1.15; margin:8px 0 5px; letter-spacing:-.04em; }
     .sub { color:var(--muted); margin:0 0 24px; font-size:14px; }
-    .player { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; box-shadow:0 12px 40px #20211f1f; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); transition:padding .32s ease,border-radius .32s ease; }
-    .art { position:relative; isolation:isolate; width:100%; aspect-ratio:1; border:1px solid rgba(255,255,255,.28); border-radius:20px; background:radial-gradient(ellipse at 75% 16%,rgba(255,255,255,.34),transparent 38%),linear-gradient(145deg,color-mix(in srgb,var(--song-accent,#e7e8e1) 78%,white),color-mix(in srgb,var(--song-accent-secondary,#cfd3c8) 82%,black)); color:#646b5f; margin-bottom:20px; overflow:hidden; transition:border-radius .32s ease,margin-bottom .32s ease; }
+    .player { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; box-shadow:0 12px 40px #20211f1f; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); transition:width .56s cubic-bezier(.16,1,.3,1),height .56s cubic-bezier(.16,1,.3,1),min-height .56s cubic-bezier(.16,1,.3,1),gap .56s cubic-bezier(.16,1,.3,1),padding .56s cubic-bezier(.16,1,.3,1),border-radius .56s cubic-bezier(.16,1,.3,1); }
+    .art { position:relative; isolation:isolate; width:100%; aspect-ratio:1; border:1px solid rgba(255,255,255,.28); border-radius:20px; background:radial-gradient(ellipse at 75% 16%,rgba(255,255,255,.34),transparent 38%),linear-gradient(145deg,color-mix(in srgb,var(--song-accent,#e7e8e1) 78%,white),color-mix(in srgb,var(--song-accent-secondary,#cfd3c8) 82%,black)); color:#646b5f; margin-bottom:20px; overflow:hidden; transition:width .56s cubic-bezier(.16,1,.3,1),height .56s cubic-bezier(.16,1,.3,1),flex-basis .56s cubic-bezier(.16,1,.3,1),border-radius .56s ease,margin .56s ease; }
     .art.has-ejected-disc,.art.has-record-on-turntable,.art.has-dragged-cover,.art.has-free-cover { z-index:4; overflow:visible; }
     .art > .vinyl-disc { display:none; }
     .art.has-ejected-disc > .vinyl-disc,.art.has-record-on-turntable > .vinyl-disc { display:block; }
@@ -363,7 +407,7 @@
     .developer-actions button { flex:1; min-height:40px; border-radius:10px; background:#343a32; color:white; }
     .developer-actions .secondary { background:#e9ece5; color:#20211f; }
     main.compact .artists-section-head { display:none; }
-    main.compact .tracklist-head { display:flex; margin:8px 2px; }
+    main.compact .tracklist-head { display:none; }
     .artists { display:flex; gap:9px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.42) transparent; }
     .artist-card { flex:0 0 78px; display:grid; justify-items:center; gap:6px; min-height:91px; padding:8px 5px 7px; border:1px solid rgba(255,255,255,.24); border-radius:14px; background:rgba(255,255,255,.12); color:var(--list-ink,#20211f); }
     .artist-card:hover { background:rgba(255,255,255,.26); }
@@ -442,6 +486,39 @@
 </style>
 </head>
 <body>
+<div id="hoiAnScenery" aria-hidden="true">
+  <div id="hoiAnBackgroundFireworks"></div>
+  <div class="hoi-an-lantern-string" style="--string-top:-4vh;--string-sag:22vh"></div>
+  <div class="hoi-an-lantern-string" style="--string-top:4vh;--string-sag:20vh"></div>
+  <div class="hoi-an-lantern-string" style="--string-top:-10vh;--string-sag:16vh;--string-opacity:.3"></div>
+  <!-- Each lantern is independent. Copy one and adjust its position, drop, scale, or swing delay. -->
+  <div class="hoi-lantern green" style="--lantern-x:10%;--string-y:15vh;--drop-length:73px;--lantern-scale:.56;--swing-delay:-.8s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern blue" style="--lantern-x:32%;--string-y:15vh;--drop-length:73px;--lantern-scale:.56;--swing-delay:-1.5s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern teal" style="--lantern-x:50%;--string-y:16vh;--drop-length:73px;--lantern-scale:.6;--swing-delay:-2.9s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern" style="--lantern-x:68%;--string-y:15vh;--drop-length:73px;--lantern-scale:.56;--swing-delay:-2.3s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern gold" style="--lantern-x:90%;--string-y:15vh;--drop-length:73px;--lantern-scale:.56;--swing-delay:-3s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-an-lantern-string" style="--string-top:15vh;--string-sag:28vh;--string-opacity:.48"></div>
+  <div class="hoi-lantern gold" style="--lantern-x:20%;--string-y:38vh;--drop-length:73px;--lantern-scale:.34;--lantern-opacity:.48;--lantern-glow:.62;--swing-angle:3deg;--swing-delay:-.5s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern blue" style="--lantern-x:40%;--string-y:41vh;--drop-length:73px;--lantern-scale:.34;--lantern-opacity:.46;--lantern-glow:.62;--swing-angle:3deg;--swing-delay:-1.5s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern green" style="--lantern-x:60%;--string-y:41vh;--drop-length:73px;--lantern-scale:.34;--lantern-opacity:.46;--lantern-glow:.62;--swing-angle:3deg;--swing-delay:-2.5s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern teal" style="--lantern-x:80%;--string-y:38vh;--drop-length:73px;--lantern-scale:.34;--lantern-opacity:.48;--lantern-glow:.62;--swing-angle:3deg;--swing-delay:-3.5s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern gold" style="--lantern-x:18%;--string-y:21.5vh;--drop-length:73px;--lantern-scale:.36;--swing-delay:-1.1s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern green" style="--lantern-x:40%;--string-y:24vh;--drop-length:73px;--lantern-scale:.36;--swing-delay:-2.1s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern blue" style="--lantern-x:60%;--string-y:24vh;--drop-length:73px;--lantern-scale:.36;--swing-delay:-3.1s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern" style="--lantern-x:82%;--string-y:21.5vh;--drop-length:73px;--lantern-scale:.36;--swing-delay:-.4s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern gold" style="--lantern-x:7%;--string-y:4vh;--drop-length:73px;--lantern-scale:.2;--lantern-opacity:.3;--lantern-glow:.18;--swing-angle:2deg;--swing-delay:-.6s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern" style="--lantern-x:27%;--string-y:5.5vh;--drop-length:73px;--lantern-scale:.19;--lantern-opacity:.24;--lantern-glow:.14;--swing-angle:2deg;--swing-delay:-1.7s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern gold" style="--lantern-x:49%;--string-y:6vh;--drop-length:73px;--lantern-scale:.18;--lantern-opacity:.2;--lantern-glow:.12;--swing-angle:2deg;--swing-delay:-2.4s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern" style="--lantern-x:71%;--string-y:5.5vh;--drop-length:73px;--lantern-scale:.19;--lantern-opacity:.24;--lantern-glow:.14;--swing-angle:2deg;--swing-delay:-3.2s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern gold" style="--lantern-x:91%;--string-y:4vh;--drop-length:73px;--lantern-scale:.2;--lantern-opacity:.3;--lantern-glow:.18;--swing-angle:2deg;--swing-delay:-1.1s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+</div>
+<div id="hoiAnForeground" aria-hidden="true">
+  <div class="hoi-an-lantern-string" style="--string-top:-8vh;--string-sag:40vh;--string-opacity:.9"></div>
+  <div class="hoi-lantern gold" style="--lantern-x:-8%;--foreground-string-y:18.5vh;--foreground-drop-length:112px;--foreground-scale:1.08;--foreground-opacity:.82;--foreground-glow:1.25;--swing-delay:-.7s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern" style="--lantern-x:50%;--foreground-string-y:32vh;--foreground-drop-length:112px;--foreground-scale:1.16;--foreground-opacity:.86;--foreground-glow:1.35;--swing-delay:-2.6s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+  <div class="hoi-lantern blue hoi-lantern--hero" style="--lantern-x:96%;--foreground-string-y:18.5vh;--foreground-drop-length:112px;--foreground-scale:1.08;--foreground-opacity:.82;--foreground-glow:1.25;--swing-delay:-1.8s"><div class="hoi-lantern-cap"></div><div class="hoi-lantern-body"></div><div class="hoi-lantern-bottom"></div><div class="hoi-lantern-tassel"></div></div>
+</div>
+<div id="hoiAnFireworks" aria-hidden="true"></div>
 <div id="nightSky" aria-hidden="true">
   <span class="sky-shooting-star"></span>
   <span class="sky-shooting-star sky-shooting-star--second"></span>
@@ -585,6 +662,7 @@
     <div class="playback-options">
       <button id="autoNext" type="button" aria-label="Automatically play the next song when this one ends" aria-pressed="false">Auto-next: Off</button>
       <button id="randomSong" type="button" aria-label="Play a random song from the playlist">Random</button>
+      <button id="hoiAnModeToggle" type="button" aria-label="Toggle daylight mode" aria-pressed="true" hidden>Daylight: On</button>
     </div>
     <div class="lyrics-mode-control">
       <label for="lyricsMode">Show lyrics</label>
@@ -914,7 +992,8 @@
     { title: "Silly plan", artist: "Yonkagor", src: "songs/mysong5.mp3", cover: "cover/cover5.jpg", lyricsFile: "LRC lyric/mysong5.lrc", backgroundGradient: ["#eaf7ff", "#b9ddff"], ambientEffect: "watercolor", watercolorPalette: ["#e77da8", "#a9c77d", "#39a7e8"] },
     { title: "Trước khi em tồn tại", artist: "ngọt", src: "songs/mysong6.mp3", cover: "cover/cover6.jpg", lyricsFile: "LRC lyric/mysong6.lrc", coverAsPageBackground: true },
     { title: "golden hour", artist: "JVKE", src: "songs/mysong7.mp3", cover: "cover/cover7.jpg", lyricsFile: "LRC lyric/mysong7.lrc", backgroundGradient: ["#c99c25", "#f0d46d"], ambientEffect: "blossoms" },
-    { title: "From The Start", artist: "Laufey", src: "songs/mysong8.mp3", cover: "cover/cover8.jpg", lyricsFile: "LRC lyric/mysong8.lrc" }
+    { title: "From The Start", artist: "Laufey", src: "songs/mysong8.mp3", cover: "cover/cover8.jpg", lyricsFile: "LRC lyric/mysong8.lrc" },
+    { title: "Hẹn em dưới pháo hoa", artist: "Ân Ngờ", src: "songs/mysong9.mp3", cover: "cover/cover9.jpg", artistCover: "artists/Ân Ngờ.jpg" }
   ];
   const removedSongSourcesKey = "qr-music-player-removed-songs";
   function restoreRemovedSongs() {
@@ -1149,6 +1228,7 @@
   const toggle = document.getElementById("toggle");
   const autoNextButton = document.getElementById("autoNext");
   const randomSongButton = document.getElementById("randomSong");
+  const hoiAnModeToggle = document.getElementById("hoiAnModeToggle");
   const seek = document.getElementById("seek");
   const lyricViews = [
     {
@@ -1489,6 +1569,93 @@
   }
   document.getElementById("nightSky").prepend(starField);
   const playerUi = document.querySelector("main");
+  const hoiAnFireworksLayer = document.getElementById("hoiAnFireworks");
+  const hoiAnBackgroundFireworksLayer = document.getElementById("hoiAnBackgroundFireworks");
+  const hoiAnFireworkColors = ["#D9AE55", "#B83A32", "#54B7E7", "#58C98B"];
+  const hoiAnFireworkShapes = ["heart", "sphere", "star"];
+  let hoiAnFireworkTimer = null;
+  let hoiAnFireworkShapeIndex = 0;
+  function spawnHoiAnFirework(targetX = null, targetY = null, layer = hoiAnFireworksLayer, background = false) {
+    if (!layer || !document.body.classList.contains("hoi-an-bridge-theme")) return;
+    const burst = document.createElement("span");
+    burst.className = "hoi-firework-burst";
+    const shape = hoiAnFireworkShapes[hoiAnFireworkShapeIndex++ % hoiAnFireworkShapes.length];
+    const burstX = Number.isFinite(targetX) ? targetX : window.innerWidth * (.06 + Math.random() * .88);
+    const burstY = Number.isFinite(targetY)
+      ? targetY
+      : window.innerHeight * (background ? .08 + Math.random() * .34 : .1 + Math.random() * .55);
+    burst.dataset.shape = shape;
+    burst.style.left = burstX.toFixed(0) + "px";
+    burst.style.top = burstY.toFixed(0) + "px";
+    burst.style.setProperty("--flight-y", Math.max(0, window.innerHeight - burstY) + "px");
+    burst.style.setProperty("--trail-y", Math.max(0, (window.innerHeight - burstY) * .58).toFixed(0) + "px");
+    burst.style.setProperty("--firework-color", hoiAnFireworkColors[Math.floor(Math.random() * hoiAnFireworkColors.length)]);
+    const flight = document.createElement("i");
+    flight.className = "hoi-firework-flight";
+    const rocket = document.createElement("i");
+    rocket.className = "hoi-firework-rocket";
+    flight.appendChild(rocket);
+    burst.appendChild(flight);
+    layer.appendChild(burst);
+    window.setTimeout(() => {
+      if (!burst.isConnected) return;
+      flight.remove();
+      const sparkCount = shape === "star" ? 20 : 24;
+      for (let index = 0; index < sparkCount; index++) {
+        const angle = (index / sparkCount) * Math.PI * 2;
+        let x;
+        let y;
+        if (shape === "sphere") {
+          x = Math.cos(angle) * 118;
+          y = Math.sin(angle) * 118;
+        } else if (shape === "heart") {
+          x = 16 * Math.pow(Math.sin(angle), 3) * 5.2;
+          y = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * 5.2;
+        } else {
+          const starAngle = -Math.PI / 2 + (index / sparkCount) * Math.PI * 2;
+          const radius = index % 2 === 0 ? 132 : 58;
+          x = Math.cos(starAngle) * radius;
+          y = Math.sin(starAngle) * radius;
+        }
+        const spark = document.createElement("i");
+        spark.className = "hoi-firework-spark";
+        spark.style.setProperty("--spark-x", x.toFixed(1) + "px");
+        spark.style.setProperty("--spark-y", y.toFixed(1) + "px");
+        spark.style.setProperty("--spark-delay", (Math.random() * 0.1).toFixed(2) + "s");
+        burst.appendChild(spark);
+      }
+    }, 570);
+    window.setTimeout(() => burst.remove(), 3300);
+  }
+  let lastHoiAnPointerLaunch = 0;
+  document.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0 || !document.body.classList.contains("hoi-an-bridge-theme")) return;
+    const now = performance.now();
+    if (now - lastHoiAnPointerLaunch < 180) return;
+    lastHoiAnPointerLaunch = now;
+    spawnHoiAnFirework(event.clientX, event.clientY);
+  });
+  function syncHoiAnFireworks(enabled) {
+    window.clearTimeout(hoiAnFireworkTimer);
+    hoiAnFireworkTimer = null;
+    if (!enabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (hoiAnFireworksLayer) hoiAnFireworksLayer.replaceChildren();
+      if (hoiAnBackgroundFireworksLayer) hoiAnBackgroundFireworksLayer.replaceChildren();
+      return;
+    }
+    const scheduleBurst = () => {
+      if (!document.body.classList.contains("hoi-an-bridge-theme")) {
+        hoiAnFireworkTimer = null;
+        return;
+      }
+      hoiAnFireworkTimer = window.setTimeout(() => {
+        hoiAnFireworkTimer = null;
+        spawnHoiAnFirework(null, null, hoiAnBackgroundFireworksLayer, true);
+        scheduleBurst();
+      }, 2600 + Math.random() * 1400);
+    };
+    scheduleBurst();
+  }
   let current = 0;
   function isButterflyTrackPlaying() {
     const song = playlist[current];
@@ -1497,6 +1664,7 @@
   let audioPlayRequest = 0;
   const audioSourceLoads = new Map();
   let autoNextEnabled = false;
+  let hoiAnDaylightMode = true;
   let selectedArtist = "";
   let playlistDrag = null;
   let suppressPlaylistClickUntil = 0;
@@ -3772,7 +3940,7 @@
   });
 
   function updateCompactMode(width) {
-    playerUi.classList.toggle("compact", width <= 340);
+    playerUi.classList.toggle("compact", width <= 240);
   }
 
   function animateDrag() {
@@ -4142,13 +4310,28 @@
   }
   function setNeutralTheme() {
     document.body.classList.remove("gold-night-sky");
+    document.body.classList.remove("hoi-an-bridge-theme");
+    document.body.classList.remove("hoi-an-day-theme", "hoi-an-night-theme");
+    syncHoiAnFireworks(false);
+    hoiAnModeToggle.hidden = true;
     resetBackground();
     setRain(false);
+  }
+  function isHoiAnBridgeSong(song) {
+    return Boolean(song && (song.hoiAnBridgeScene || song.src === "songs/mysong9.mp3"));
   }
   function applySongTheme(song) {
     trackline.hidden = false;
     title.textContent = song.title || "Choose a song";
     artist.textContent = song.artist || "Unknown artist";
+    const isHoiAnTrack = isHoiAnBridgeSong(song);
+    document.body.classList.toggle("hoi-an-bridge-theme", isHoiAnTrack);
+    syncHoiAnFireworks(isHoiAnTrack);
+    document.body.classList.toggle("hoi-an-day-theme", isHoiAnTrack && hoiAnDaylightMode);
+    document.body.classList.toggle("hoi-an-night-theme", isHoiAnTrack && !hoiAnDaylightMode);
+    hoiAnModeToggle.hidden = !isHoiAnTrack;
+    hoiAnModeToggle.setAttribute("aria-pressed", String(hoiAnDaylightMode));
+    hoiAnModeToggle.textContent = "Daylight: " + (hoiAnDaylightMode ? "On" : "Off");
     document.body.classList.toggle("gold-night-sky", song.skyEffect === "gold-night");
     document.body.classList.toggle("cover-dots", Boolean(song.dots));
     document.body.classList.toggle("blossom-paper", song.ambientEffect === "blossoms");
@@ -6296,7 +6479,7 @@ function autoplayCurrentTrack() {
     title.textContent = song.title;
     artist.textContent = song.artist || "Unknown artist";
     showArtwork();
-    if (song.ambientEffect === "blossoms") applySongTheme(song);
+    if (song.ambientEffect === "blossoms" || isHoiAnBridgeSong(song)) applySongTheme(song);
     loadLyricsForSong(song);
     renderList();
   }
@@ -6496,6 +6679,14 @@ function autoplayCurrentTrack() {
     if (playlist.length > 1 && randomIndex >= current) randomIndex++;
     load(randomIndex);
     autoplayCurrentTrack();
+  });
+  hoiAnModeToggle.addEventListener("click", () => {
+    hoiAnDaylightMode = !hoiAnDaylightMode;
+    const isHoiAnTrack = isHoiAnBridgeSong(playlist[current]);
+    document.body.classList.toggle("hoi-an-day-theme", isHoiAnTrack && hoiAnDaylightMode);
+    document.body.classList.toggle("hoi-an-night-theme", isHoiAnTrack && !hoiAnDaylightMode);
+    hoiAnModeToggle.setAttribute("aria-pressed", String(hoiAnDaylightMode));
+    hoiAnModeToggle.textContent = "Daylight: " + (hoiAnDaylightMode ? "On" : "Off");
   });
   autoplayButton.addEventListener("click", () => {
     load(0);
