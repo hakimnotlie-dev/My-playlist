@@ -110,7 +110,10 @@
     #hoiAnScenery::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(37,45,58,.78) 0%,rgba(37,45,58,.55) 18%,rgba(37,45,58,.2) 38%,transparent 56%),radial-gradient(ellipse at 50% 0,rgba(244,232,206,.12),transparent 54%); }
     #hoiAnScenery::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(37,45,58,.08),transparent 48%,rgba(37,45,58,.2)); }
     #hoiAnScenery #hoiAnBackgroundFireworks { inset:0; z-index:1; overflow:hidden; pointer-events:none; }
-    #hoiAnBackgroundFireworks .hoi-firework-burst { opacity:.62; transform:scale(.72); }
+    #hoiAnBackgroundFireworks .hoi-firework-burst { opacity:.42; transform:scale(.65); }
+    #hoiAnBackgroundFireworks .hoi-firework-spark { width:4px; height:4px; box-shadow:0 0 4px 1px var(--firework-color); }
+    #hoiAnBackgroundFireworks .hoi-firework-rocket { box-shadow:0 0 5px 2px var(--firework-color); }
+    #hoiAnBackgroundFireworks .hoi-firework-rocket::after { opacity:.28; }
     #hoiAnFireworks { position:fixed; z-index:9; inset:0; overflow:hidden; pointer-events:none; opacity:0; transition:opacity .45s ease; }
     body.hoi-an-bridge-theme #hoiAnFireworks { opacity:1; }
     .hoi-firework-burst { position:absolute; width:0; height:0; color:var(--firework-color,#ffe7a0); }
@@ -126,9 +129,10 @@
     .hoi-lantern-cap { position:relative; z-index:2; width:39px; height:12px; margin-top:2px; border-radius:50% 50% 20% 20%; background:linear-gradient(90deg,#593B2D,#D9AE55,#593B2D); box-shadow:0 2px 5px #252D3A; }
     .hoi-lantern-body { position:relative; width:88px; height:125px; overflow:hidden; border:2px solid rgba(255,248,226,.92); border-radius:48% 48% 45% 45% / 20% 20% 20% 20%; background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(89,59,45,.28) 11px,rgba(244,232,206,.22) 13px),radial-gradient(ellipse at 50% 45%,#fff9e7 0%,var(--lantern-light) 13%,var(--lantern-color) 58%,#593B2D 100%); box-shadow:inset 7px 0 16px rgba(255,255,255,.45),inset -8px 0 12px rgba(37,45,58,.24),0 0 58px rgba(var(--lantern-glow-rgb),.96),0 0 100px rgba(var(--lantern-glow-rgb),.6); }
     .hoi-lantern-body::before { content:""; position:absolute; inset:8px 17px; border-radius:50%; background:linear-gradient(110deg,transparent 8%,rgba(255,255,255,.04) 30%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.12) 60%,transparent 82%); background-size:220% 100%; animation:hoi-lantern-shimmer 3.2s ease-in-out infinite; }
-    #hoiAnScenery .hoi-lantern { filter:drop-shadow(0 0 12px rgba(var(--lantern-glow-rgb),.34)) drop-shadow(0 0 24px rgba(var(--lantern-glow-rgb),.16)); }
-    #hoiAnScenery .hoi-lantern-body { box-shadow:inset 5px 0 8px rgba(255,255,255,.2),inset -5px 0 8px rgba(37,45,58,.22),0 0 14px rgba(var(--lantern-glow-rgb),.42),0 0 24px rgba(var(--lantern-glow-rgb),.18); }
-    #hoiAnScenery .hoi-lantern-body::before { animation:none; background-position:50% 0; opacity:.62; }
+    #hoiAnScenery .hoi-lantern { animation:none; filter:none; }
+    #hoiAnScenery .hoi-an-lantern-string { filter:none; }
+    #hoiAnScenery .hoi-lantern-body { box-shadow:inset 4px 0 6px rgba(255,255,255,.18),inset -4px 0 6px rgba(37,45,58,.18),0 0 8px rgba(var(--lantern-glow-rgb),.2); }
+    #hoiAnScenery .hoi-lantern-body::before { animation:none; background-position:50% 0; opacity:.4; }
     .hoi-lantern-body::after { content:""; position:absolute; inset:0; border-radius:inherit; background:repeating-linear-gradient(180deg,transparent 0 23px,rgba(89,59,45,.25) 24px,rgba(244,232,206,.35) 25px); }
     .hoi-lantern-bottom { position:relative; z-index:2; width:37px; height:10px; margin-top:-2px; border-radius:15% 15% 50% 50%; background:linear-gradient(90deg,#593B2D,#D9AE55,#593B2D); }
     .hoi-lantern-tassel { position:relative; width:2px; height:22px; background:linear-gradient(#D9AE55,#593B2D); }
@@ -1600,7 +1604,7 @@
     window.setTimeout(() => {
       if (!burst.isConnected) return;
       flight.remove();
-      const sparkCount = shape === "star" ? 20 : 24;
+      const sparkCount = background ? (shape === "star" ? 10 : 16) : (shape === "star" ? 20 : 24);
       for (let index = 0; index < sparkCount; index++) {
         const angle = (index / sparkCount) * Math.PI * 2;
         let x;
@@ -1652,7 +1656,7 @@
         hoiAnFireworkTimer = null;
         spawnHoiAnFirework(null, null, hoiAnBackgroundFireworksLayer, true);
         scheduleBurst();
-      }, 2600 + Math.random() * 1400);
+      }, 4000 + Math.random() * 2000);
     };
     scheduleBurst();
   }
