@@ -1637,7 +1637,7 @@
   document.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0 || !document.body.classList.contains("hoi-an-bridge-theme")) return;
     const now = performance.now();
-    if (now - lastHoiAnPointerLaunch < 180) return;
+    if (now - lastHoiAnPointerLaunch < 600) return;
     lastHoiAnPointerLaunch = now;
     spawnHoiAnFirework(event.clientX, event.clientY);
   });
