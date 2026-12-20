@@ -3487,19 +3487,50 @@
     audioSourceLoads.set(song.src, loading);
     return loading;
   }
+  const PIANO_COVER_START_DELAY_MS = 2500;
+  let pendingAudioStartTimer = null;
+
+  function cancelPendingAudioStart() {
+    if (pendingAudioStartTimer !== null) {
+      clearTimeout(pendingAudioStartTimer);
+      pendingAudioStartTimer = null;
+    }
+    if (window.fromStartPianoVisualizer) {
+      window.fromStartPianoVisualizer.cancelLeadIn();
+    }
+  }
+
   function playAudio() {
     prepareAudioPlayback();
     const song = playlist[current];
     if (!song) return;
+    cancelPendingAudioStart();
     const request = ++audioPlayRequest;
     getAudioSource(song).then(source => {
       if (request !== audioPlayRequest || song !== playlist[current]) return;
       if (audio.getAttribute("src") !== source) audio.src = source;
-      const result = audio.play();
-      if (result && typeof result.catch === "function") {
-        result.catch(error => {
-          if (error.name !== "AbortError" && song === playlist[current]) showPlaybackError(error);
-        });
+
+      const startAudio = () => {
+        pendingAudioStartTimer = null;
+        if (request !== audioPlayRequest || song !== playlist[current]) return;
+        const result = audio.play();
+        if (result && typeof result.catch === "function") {
+          result.catch(error => {
+            if (error.name !== "AbortError" && song === playlist[current]) showPlaybackError(error);
+          });
+        }
+      };
+
+      // Give the falling notes a two-second visual lead-in. The original and
+      // piano WAV both start together after this delay because the piano follows
+      // the master audio's play event.
+      if (current === 7) {
+        if (window.fromStartPianoVisualizer) {
+          window.fromStartPianoVisualizer.startLeadIn(PIANO_COVER_START_DELAY_MS);
+        }
+        pendingAudioStartTimer = setTimeout(startAudio, PIANO_COVER_START_DELAY_MS);
+      } else {
+        startAudio();
       }
     }).catch(error => {
       if (error.name !== "AbortError" && song === playlist[current]) showPlaybackError(error);
@@ -5193,6 +5224,7 @@ function autoplayCurrentTrack() {
     playbackMessage.textContent = "";
     autoplayButton.hidden = true;
     audioPlayRequest++;
+    cancelPendingAudioStart();
     current = (i + playlist.length) % playlist.length;
     const song = playlist[current];
     if (song.src !== firstSongSource) hideFirstSongUmbrella();
@@ -5217,7 +5249,7 @@ function autoplayCurrentTrack() {
     title.textContent = song.title;
     artist.textContent = song.artist || "Unknown artist";
     showArtwork();
-    if (song.ambientEffect === "blossoms" || isHoiAnBridgeSong(song)) applySongTheme(song);
+    // Song backgrounds are activated only when that song's record is placed on the turntable.
     loadLyricsForSong(song);
     renderList();
   }
@@ -5324,6 +5356,11 @@ function autoplayCurrentTrack() {
     developerPassword.focus();
   });
   toggle.addEventListener("click", () => {
+    if (pendingAudioStartTimer !== null) {
+      audioPlayRequest++;
+      cancelPendingAudioStart();
+      return;
+    }
     if (!audio.src) load(current);
     if (audio.paused) {
       if (!art.classList.contains("has-record-on-turntable")) {
@@ -5758,5 +5795,150 @@ function autoplayCurrentTrack() {
   renderArtists();
   load(0);
 </script>
+<script src="piano-engine.js"></script>
+<script src="piano-covers/from-the-start/from-the-start.js"></script>
+<script src="piano-visualizer.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  const master = document.getElementById("audio");
+
+  if (!master || typeof window.FromTheStartPiano !== "function") {
+    console.error("Piano engine or main audio player is missing.");
+    return;
+  }
+
+  // Create the piano instance.
+  const piano = new window.FromTheStartPiano(master, {
+    src: "piano-covers/from-the-start/mysong8_Take%2010.wav"
+  });
+
+  window.fromTheStartPiano = piano;
+
+  let currentMode = "both";
+
+  // Cover registry: add future piano covers here, then load their audio/note assets.
+  const COVERS = [
+    { id: "from-the-start", title: "From The Start", songIndex: 7 }
+  ];
+  const activeCover = COVERS[0];
+
+  const panel = document.createElement("section");
+  panel.id = "fromTheStartModes";
+  panel.className = "cover-player";
+  panel.setAttribute("aria-label", "Piano cover player");
+  panel.innerHTML = `
+    <div class="cover-player__top">
+      <div class="cover-player__identity">
+        <span class="cover-player__eyebrow">PIANO COVER</span>
+        <strong class="cover-player__name">${activeCover.title}</strong>
+      </div>
+      <span class="cover-player__status" id="playlistPianoStatus" aria-live="polite">Both tracks</span>
+    </div>
+    <div class="cover-player__main">
+      <div class="cover-player__modes" aria-label="Playback mode">
+        <button class="cover-player__mode is-active" type="button" data-mode="both" aria-pressed="true">Both</button>
+        <button class="cover-player__mode" type="button" data-mode="original" aria-pressed="false">Original</button>
+        <button class="cover-player__mode" type="button" data-mode="cover" aria-pressed="false">Piano</button>
+      </div>
+      <label class="cover-player__volume-wrap" for="playlistPianoVolume">
+        <span>Volume</span>
+        <input class="cover-player__volume" id="playlistPianoVolume"
+          type="range" min="0" max="1" step="0.01" value="0.85">
+      </label>
+      <button class="cover-player__visualizer" type="button" data-visualizer-toggle aria-pressed="true">Visualizer on</button>
+    </div>
+  `;
+
+  master.insertAdjacentElement("afterend", panel);
+
+  const buttons = panel.querySelectorAll("[data-mode]");
+  const volume = panel.querySelector("#playlistPianoVolume");
+  const status = panel.querySelector("#playlistPianoStatus");
+  const visualizerToggle = panel.querySelector("[data-visualizer-toggle]");
+  let visualizerEnabled = true;
+
+  function updateVisualizer() {
+    if (window.fromStartPianoVisualizer) {
+      window.fromStartPianoVisualizer.setEnabled(visualizerEnabled && currentMode !== "original");
+    }
+    visualizerToggle.textContent = visualizerEnabled ? "Visualizer on" : "Visualizer off";
+    visualizerToggle.setAttribute("aria-pressed", String(visualizerEnabled));
+  }
+
+  visualizerToggle.addEventListener("click", () => {
+    visualizerEnabled = !visualizerEnabled;
+    updateVisualizer();
+  });
+
+  function setMode(mode) {
+    currentMode = mode;
+
+    master.muted = mode === "cover";
+    piano.setEnabled(mode !== "original");
+
+    status.textContent = {
+      both: "Original + Piano Cover",
+      original: "Original song only",
+      cover: "Piano cover only"
+    }[mode];
+
+    buttons.forEach(button => {
+      const active = button.dataset.mode === mode;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    updateVisualizer();
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      setMode(button.dataset.mode);
+    });
+  });
+
+  volume.addEventListener("input", () => {
+    piano.setVolume(Number(volume.value));
+  });
+
+  const originalLoad = window.load;
+
+  if (typeof originalLoad !== "function") {
+    console.error("Playlist load(index) function not found.");
+    return;
+  }
+
+  window.load = function (index) {
+    const result = originalLoad.apply(this, arguments);
+
+    if (Number(index) === activeCover.songIndex) {
+      panel.style.display = "block";
+      if (window.fromStartPianoVisualizer) {
+        window.fromStartPianoVisualizer.setSongActive(true);
+      }
+      setMode("both");
+    } else {
+      panel.style.display = "none";
+      master.muted = false;
+      piano.setEnabled(false);
+      piano.stop();
+      if (window.fromStartPianoVisualizer) {
+        window.fromStartPianoVisualizer.setSongActive(false);
+      }
+    }
+
+    return result;
+  };
+
+  window.fromTheStartMode = setMode;
+  piano.setVolume(0.85);
+console.log("Reusable cover player initialized:", COVERS.map(cover => cover.title));
+})();
+</script>
+<script src="piano-section-editor.js"></script>
+
+
 </body>
 </html>
