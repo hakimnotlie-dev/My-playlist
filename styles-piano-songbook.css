@@ -16,6 +16,8 @@
   display: none;
   pointer-events: auto;
   will-change: transform;
+  /* Crisp tap response on touch devices — no double-tap zoom delay. */
+  touch-action: manipulation;
 }
 
 .piano-book.is-open {

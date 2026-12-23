@@ -321,7 +321,9 @@
       });
       this.element.addEventListener("touchstart", (e) => {
         if (e.target.closest("button, select, .piano-book__resize")) return;
-        e.preventDefault();
+        // Don't preventDefault on touchstart: let a plain tap fire a click so
+        // the book opens on touch devices. Drag movement still preventDefaults
+        // inside move() to avoid scrolling the page while dragging.
         start(e);
       }, { passive: false });
     }
