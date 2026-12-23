@@ -589,11 +589,15 @@
     }
 
     place() {
-      if (this.element.dataset.placed) return;
-      this.element.dataset.placed = "1";
-      const w = this.element.offsetWidth || 640;
-      const h = this.element.offsetHeight || 440;
-      // Default to the right side of the screen, vertically centered-ish.
+      // Use getBoundingClientRect() (transformed visual size) so the initial
+      // position accounts for the open/closed scale. offsetHeight ignores
+      // CSS transforms and would place a scaled-down closed book too high,
+      // leaving a large gap at the bottom and making downward drag feel capped.
+      const rect = this.element.getBoundingClientRect();
+      const w = (rect.width && rect.width > 0) ? rect.width : 640;
+      const h = (rect.height && rect.height > 0) ? rect.height : 440;
+      // Default to the right side of the screen, with a small gap above the
+      // bottom edge so the book sits flush-ish when first shown.
       this.element.style.left = Math.max(0, window.innerWidth - w - 40) + "px";
       this.element.style.top = Math.max(0, window.innerHeight - h - 120) + "px";
     }
@@ -602,11 +606,14 @@
       if (this.isOpen || this.isClosing) return;
       this.isOpen = true;
       this.isClosing = false;
-      this.place();
       this.element.style.display = "block";
       // Kick the closed→open animation on the next frame.
       requestAnimationFrame(() => {
         this.element.classList.add("is-open");
+        // Re-measure now that the open scale (1) is applied so the book is
+        // positioned for its OPEN size, leaving a consistent gap at the bottom
+        // and making downward drag reach the bottom edge.
+        this.place();
       });
       this.updateNowPlaying();
       this.startProgressLoop();
@@ -627,8 +634,8 @@
     }
 
     show() {
-      this.place();
       this.element.style.display = "block";
+      this.place();
       this.element.classList.remove("is-open", "is-closing");
     }
 
