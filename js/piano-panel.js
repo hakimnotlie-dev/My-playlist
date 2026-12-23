@@ -37,6 +37,13 @@
       this.pianoAutoPlay = false;
       this.pianoMasterSrc = null;
 
+      // Pinch-to-scale (two fingers) so the book can be shrunk/grown without
+      // the resize handle. Multiplies the open/closed base scale.
+      this.pinchScale = 1;
+      this.minScale = 0.3;
+      this.maxScale = 1.5;
+      this.isPinching = false;
+
       this.isDragging = false;
       this.hasMoved = false;
       this.startX = 0;
@@ -214,6 +221,7 @@
       });
 
       this.bindDrag();
+      this.bindPinch();
 
       // Click outside the open book (on the page) to close it.
       document.addEventListener("click", (e) => {
@@ -321,11 +329,55 @@
       });
       this.element.addEventListener("touchstart", (e) => {
         if (e.target.closest("button, select, .piano-book__resize")) return;
-        // Don't preventDefault on touchstart: let a plain tap fire a click so
-        // the book opens on touch devices. Drag movement still preventDefaults
-        // inside move() to avoid scrolling the page while dragging.
+        // Two fingers are reserved for pinch-to-scale; don't start a drag.
+        if (e.touches && e.touches.length > 1) return;
         start(e);
       }, { passive: false });
+    }
+
+    /* ---- Pinch-to-scale: two fingers shrink/grow the book ---- */
+    bindPinch() {
+      let startDist = 0;
+      let startScale = 1;
+
+      const getDistance = (touches) => {
+        const dx = touches[0].clientX - touches[1].clientX;
+        const dy = touches[0].clientY - touches[1].clientY;
+        return Math.hypot(dx, dy);
+      };
+
+      const apply = (scale) => {
+        scale = Math.max(this.minScale, Math.min(this.maxScale, scale));
+        this.pinchScale = scale;
+        this.element.style.setProperty("--piano-user-scale", scale);
+        // Pinch responds immediately; turn off the CSS open/close transition
+        // for the duration of the gesture.
+        this.element.style.transition = "none";
+      };
+
+      const endPinch = () => {
+        if (!this.isPinching) return;
+        this.isPinching = false;
+        this.element.style.transition = "";
+      };
+
+      this.element.addEventListener("touchstart", (e) => {
+        if (this.isDragging || e.touches.length !== 2) return;
+        this.isPinching = true;
+        startDist = getDistance(e.touches);
+        startScale = this.pinchScale;
+        e.preventDefault();
+      }, { passive: false });
+
+      this.element.addEventListener("touchmove", (e) => {
+        if (!this.isPinching || e.touches.length !== 2) return;
+        const dist = getDistance(e.touches);
+        apply(startScale * (dist / startDist));
+        e.preventDefault();
+      }, { passive: false });
+
+      this.element.addEventListener("touchend", endPinch);
+      this.element.addEventListener("touchcancel", endPinch);
     }
 
     sortedCovers() {

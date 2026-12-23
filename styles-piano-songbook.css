@@ -10,7 +10,8 @@
   width: 720px;
   height: 500px;
   transform-origin: top left;
-  transform: scale(0.5);
+  /* Base scale (0.5 closed / 1 open) composed with the user pinch scale. */
+  transform: scale(calc(0.5 * var(--piano-user-scale, 1)));
   transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 55;
   display: none;
@@ -21,7 +22,7 @@
 }
 
 .piano-book.is-open {
-  transform: scale(1);
+  transform: scale(calc(1 * var(--piano-user-scale, 1)));
 }
 
 .piano-book__perspective {
@@ -715,9 +716,9 @@
   .piano-book {
     width: 94vw;
     height: 78vh;
-    transform: scale(0.9);
+    transform: scale(calc(0.9 * var(--piano-user-scale, 1)));
   }
   .piano-book.is-open {
-    transform: scale(1);
+    transform: scale(calc(1 * var(--piano-user-scale, 1)));
   }
 }
