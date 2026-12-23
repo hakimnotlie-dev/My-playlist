@@ -1,0 +1,721 @@
+/* ============================================================
+   Piano Book — single in-place component (closed → open 3D)
+   ============================================================ */
+
+/* ---- Container: open size, shrinks visually when closed ---- */
+.piano-book {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 500px;
+  transform-origin: top left;
+  transform: scale(0.5);
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 55;
+  display: none;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.piano-book.is-open {
+  transform: scale(1);
+}
+
+.piano-book__perspective {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+  transform-style: preserve-3d;
+}
+
+/* ---- Open pages (left page + spine + right page) ---- */
+.piano-book__pages {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-style: preserve-3d;
+}
+
+.piano-book__page {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background:
+    linear-gradient(135deg, #f7f3e8 0%, #efe1b7 40%, #e9d9a2 100%),
+    repeating-linear-gradient(0deg, transparent, transparent 23px, #c0b8a0 24px);
+  background-blend-mode: overlay, normal;
+  overflow: hidden;
+  pointer-events: auto;
+  backface-visibility: hidden;
+  box-shadow: inset 2px 0 6px rgba(0, 0, 0, 0.06);
+}
+
+.piano-book__page--left {
+  left: 0;
+  border-radius: 14px 4px 4px 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.piano-book__page--right {
+  left: 50%;
+  border-radius: 4px 14px 14px 4px;
+  transform-origin: center left;
+}
+
+.piano-book__spine {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 100%;
+  background: linear-gradient(to bottom, #d4c3a2, #b8a67c, #a08c5e);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 5;
+  border-radius: 4px;
+  box-shadow: inset 1px 0 4px rgba(0, 0, 0, 0.15);
+}
+
+/* ---- Front cover (leather) — rotates around the left spine ---- */
+.piano-book__front-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  transition: transform 0.85s cubic-bezier(0.6, 0.05, 0.35, 1);
+  background: linear-gradient(135deg, #3e2723 0%, #5d4037 55%, #4e342e 100%);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.piano-book.is-open .piano-book__front-cover {
+  transform: rotateY(-125deg);
+}
+
+/* Cover decorative spine + page edge */
+.piano-book__cover-spine {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  bottom: 2px;
+  width: 14px;
+  background: linear-gradient(to bottom, #1b262c, #263238, #3e2723);
+  border-radius: 4px;
+  box-shadow: inset 1px 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.piano-book__cover-pages {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  background: linear-gradient(to bottom, #fffde7, #f5f5dc, #efebe9);
+  border-radius: 4px;
+  box-shadow: inset -1px 0 4px rgba(0, 0, 0, 0.2);
+}
+
+/* ---- Resize handle (works open and closed) ---- */
+.piano-book__resize {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 4px 0 4px 0;
+  cursor: nwse-resize;
+  z-index: 20;
+  opacity: 0.5;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.piano-book__resize:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.piano-book:active .piano-book__resize {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* ---- Close button (only visible when open) ---- */
+.piano-book__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #3e2723;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, background 0.15s ease;
+}
+
+.piano-book.is-open .piano-book__close {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.piano-book__close:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* ---- Left page: song list ---- */
+.piano-book__page-header {
+  padding: 20px 24px 10px;
+  border-bottom: 2px solid rgba(96, 74, 44, 0.25);
+  margin-bottom: 12px;
+}
+
+.piano-book__page-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: #3e2723;
+  margin: 0 0 4px;
+}
+
+.piano-book__page-subtitle {
+  font-size: 12px;
+  color: #8d6e63;
+  margin: 0;
+}
+
+.piano-book__song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 22px 22px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.piano-book__song {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fffaf0;
+  border: 1px solid #d7ccc8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10), 0 6px 12px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  overflow: hidden;
+}
+
+.piano-book__song::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #8d6e63, #bcaaa4, #8d6e63);
+  opacity: 0.9;
+}
+
+.piano-book__song:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.16);
+  border-color: #bcaaa4;
+}
+
+.piano-book__song.is-selected {
+  background: #fff3e0;
+  border-color: #8d6e63;
+  box-shadow: 0 6px 14px rgba(141, 110, 99, 0.25);
+}
+
+.piano-book__song.is-pinned {
+  border-color: #d4a373;
+  background: #fffdf6;
+}
+
+.piano-book__song.is-pinned::after {
+  content: "📌";
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.piano-book__song-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  background: #d7ccc8;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
+}
+
+.piano-book__song-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.piano-book__song-thumb::before {
+  content: "♫";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #8d6e63;
+}
+
+.piano-book__song-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.piano-book__song-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #3e2723;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.piano-book__song-artist {
+  font-size: 11px;
+  color: #8d6e63;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.piano-book__song-meta {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #a1887f;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.piano-book__pin-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(212, 163, 115, 0.15);
+  color: #d4a373;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+  z-index: 2;
+}
+
+.piano-book__pin-btn:hover {
+  background: rgba(212, 163, 115, 0.28);
+  color: #b06e3c;
+}
+
+.piano-book__pin-btn.is-pinned {
+  background: #d4a373;
+  color: #fff3e0;
+}
+
+/* ---- Right page: now playing + controls ---- */
+.piano-book__right-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.piano-book__right-header {
+  padding: 20px 24px 10px;
+  border-bottom: 2px solid rgba(96, 74, 44, 0.25);
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.piano-book__right-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: #3e2723;
+  margin: 0 0 2px;
+}
+
+.piano-book__right-subtitle {
+  font-size: 12px;
+  color: #8d6e63;
+  margin: 0;
+}
+
+.piano-book__pin-toggle {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(212, 163, 115, 0.15);
+  color: #d4a373;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.piano-book__pin-toggle:hover {
+  background: rgba(212, 163, 115, 0.28);
+}
+
+.piano-book__pin-toggle.is-pinned {
+  background: #d4a373;
+  color: #fff3e0;
+}
+
+/* Cover chooser dropdown inside the book */
+.piano-book__cover-select {
+  min-width: 140px;
+  padding: 6px 10px;
+  border: 1px solid rgba(96, 74, 44, 0.3);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #3e2723;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  outline: none;
+  appearance: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  margin-left: 8px;
+}
+
+.piano-book__cover-select:hover {
+  border-color: rgba(141, 110, 99, 0.6);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.piano-book__cover-select:focus {
+  border-color: #d4a373;
+  background: rgba(255, 255, 255, 1);
+}
+
+.piano-book__cover-select option {
+  background: #f7f3e8;
+  color: #3e2723;
+  padding: 8px;
+}
+
+/* Playback mode buttons inside the book */
+.piano-book__modes {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+.piano-book__mode {
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid rgba(96, 74, 44, 0.3);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #3e2723;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.piano-book__mode:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(141, 110, 99, 0.6);
+}
+
+.piano-book__mode.is-active {
+  background: #d4a373;
+  border-color: #d4a373;
+  color: #3e2723;
+  box-shadow: 0 2px 6px rgba(212, 163, 115, 0.4);
+}
+
+.piano-book__mode:focus-visible {
+  outline: 2px solid #fffde7;
+  outline-offset: 1px;
+}
+
+/* ---- Settings footer at bottom of left page ---- */
+.piano-book__settings-footer {
+  flex: 0 0 auto;
+  padding: 16px 22px 22px;
+  border-top: 2px solid rgba(96, 74, 44, 0.25);
+  background: linear-gradient(135deg, #f7f3e8 0%, #efe1b7 40%, #e9d9a2 100%);
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.piano-book__settings-group {
+  margin-bottom: 14px;
+}
+
+.piano-book__settings-group:last-child {
+  margin-bottom: 0;
+}
+
+.piano-book__settings-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #8d6e63;
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+.piano-book__settings-group .piano-book__modes {
+  margin-left: 0;
+  gap: 6px;
+}
+
+.piano-book__settings-group .piano-book__mode {
+  min-height: 34px;
+  padding: 4px 11px;
+  font-size: 11px;
+}
+
+.piano-book__settings-group .piano-book__cover-select {
+  min-width: 170px;
+  padding: 7px 11px;
+  font-size: 12px;
+  margin-left: 0;
+}
+
+.piano-book__right-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.piano-book__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #8d6e63;
+  text-align: center;
+}
+
+.piano-book__empty-icon {
+  font-size: 52px;
+  margin-bottom: 10px;
+  opacity: 0.5;
+}
+
+.piano-book__empty-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #3e2723;
+  margin: 0 0 6px;
+}
+
+.piano-book__empty-desc {
+  font-size: 12px;
+  color: #8d6e63;
+  margin: 0;
+}
+
+.piano-book__now-playing {
+  background: linear-gradient(135deg, #fdf8e7 0%, #f3e5ab 100%);
+  border: 1px solid #d7ccc8;
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.piano-book__np-cover {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border-radius: 14px;
+  background: #d7ccc8;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  border: 3px solid #fffde7;
+}
+
+.piano-book__np-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.piano-book__np-cover-glare {
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 120%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: rotate(-25deg);
+  animation: npGlare 3s ease-in-out infinite;
+}
+
+@keyframes npGlare {
+  0% { left: -120%; }
+  100% { left: 120%; }
+}
+
+.piano-book__np-cover::before {
+  content: "♫";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  color: #8d6e63;
+  opacity: 0.5;
+}
+
+.piano-book__np-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.piano-book__np-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: #3e2723;
+  margin: 0 0 4px;
+}
+
+.piano-book__np-artist {
+  font-size: 13px;
+  color: #8d6e63;
+  margin: 0 0 12px;
+}
+
+.piano-book__np-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.piano-book__np-btn {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: #d4a373;
+  color: #3e2723;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, transform 0.1s ease;
+  box-shadow: 0 4px 10px rgba(212, 163, 115, 0.35);
+}
+
+.piano-book__np-btn:hover {
+  background: #e0b073;
+  transform: translateY(-2px);
+}
+
+.piano-book__np-btn:active {
+  transform: scale(0.92);
+}
+
+.piano-book__np-btn--pin {
+  background: rgba(212, 163, 115, 0.15);
+  color: #d4a373;
+  box-shadow: none;
+  font-size: 19px;
+}
+
+.piano-book__np-btn--pin:hover {
+  background: rgba(212, 163, 115, 0.28);
+}
+
+.piano-book__np-btn--pin.is-pinned {
+  background: #d4a373;
+  color: #fff3e0;
+  box-shadow: 0 4px 10px rgba(212, 163, 115, 0.4);
+}
+
+.piano-book__np-progress {
+  height: 8px;
+  background: #d7ccc8;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.piano-book__np-progress-bar {
+  height: 100%;
+  background: #8d6e63;
+  width: 0%;
+}
+
+.piano-book__np-time {
+  font-size: 11px;
+  color: #8d6e63;
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 760px) {
+  .piano-book {
+    width: 94vw;
+    height: 78vh;
+    transform: scale(0.9);
+  }
+  .piano-book.is-open {
+    transform: scale(1);
+  }
+}
