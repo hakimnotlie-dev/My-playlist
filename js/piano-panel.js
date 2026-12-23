@@ -42,7 +42,8 @@
       this.pinchScale = 1;
       this.minScale = 0.3;
       this.maxScale = 1.5;
-      this.isPinching = false;
+this.isPinching = false;
+      this.userPlaced = false;
 
       this.isDragging = false;
       this.hasMoved = false;
@@ -223,6 +224,15 @@
       this.bindDrag();
       this.bindPinch();
 
+      // Re-measure the default position once the open/close scale transition
+      // finishes, so placement uses the final visual size instead of a
+      // mid-transition intermediate size.
+      this.element.addEventListener("transitionend", (e) => {
+        if (e.propertyName !== "transform") return;
+        if (this.userPlaced) return;
+        this.place();
+      });
+
       // Click outside the open book (on the page) to close it.
       document.addEventListener("click", (e) => {
         if (!this.isOpen || this.isClosing) return;
@@ -290,6 +300,7 @@
       const move = (e) => {
         if (!this.isDragging) return;
         this.hasMoved = true;
+        this.userPlaced = true; // user dragged it — remember their position
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         let left = this.dragLeft + (clientX - this.startX);
@@ -297,8 +308,17 @@
         // Keep the book on-screen using its current visual size.
         const w = this.dragW;
         const h = this.dragH;
-        left = Math.max(0, Math.min(left, window.innerWidth - w));
-        top = Math.max(0, Math.min(top, window.innerHeight - h));
+        // Keep the book at least partially on-screen. If the book is bigger
+        // than the viewport (e.g. on mobile), allow it to move into
+        // negative coordinates so the bottom/right content becomes
+        // reachable instead of being permanently clipped.
+        const minLeft = Math.min(0, window.innerWidth - w);
+        const maxLeft = Math.max(minLeft, window.innerWidth - w);
+        const minTop = Math.min(0, window.innerHeight - h);
+        left = Math.max(minLeft, Math.min(left, maxLeft));
+        // Allow the book to slide off the bottom edge so you can drag it down
+        // to see the page content underneath (it stays recoverable by dragging back up).
+        top = Math.max(minTop, Math.min(top, window.innerHeight));
         this.element.style.left = left + "px";
         this.element.style.top = top + "px";
         if (e.cancelable) e.preventDefault();
@@ -445,17 +465,28 @@
       const prevMode = this.currentMode;
       this.currentMode = mode;
       const master = this.master || document.getElementById("audio");
-      master.muted = mode === "cover";
+      master.muted = mode === "cover" && this.coverPlayer && this.coverPlayer.ready;
       if (this.coverPlayer) this.coverPlayer.setEnabled(mode !== "original");
 
       if (mode === "cover") {
-        // In piano-only mode the cover is the audible source. If it is loaded
-        // but paused (e.g. the main track was paused), start it so the user
-        // actually hears the piano instead of silence.
         if (this.coverPlayer && this.coverPlayer.ready && this.coverPlayer.audio.paused) {
           this.pianoMasterSrc = master.currentSrc;
           this.coverPlayer.start();
           this.pianoAutoPlay = true;
+        } else if (this.coverPlayer && !this.coverPlayer.ready) {
+          // Cover audio isn't ready yet: keep the master audible until it
+          // loads, then mute + start the cover so the user never hears silence.
+          const onReady = () => {
+            if (this.currentMode !== "cover") return;
+            master.muted = true;
+            if (this.coverPlayer && this.coverPlayer.ready && this.coverPlayer.audio.paused) {
+              this.pianoMasterSrc = master.currentSrc;
+              this.coverPlayer.start();
+              this.pianoAutoPlay = true;
+            }
+            this.coverPlayer.audio.removeEventListener("loadedmetadata", onReady);
+          };
+          this.coverPlayer.audio.addEventListener("loadedmetadata", onReady);
         }
       } else if (prevMode === "cover" && this.pianoAutoPlay) {
         // Leaving piano-only: if the main track is the same song and still
@@ -589,6 +620,8 @@
     }
 
     place() {
+      // Once the user has manually dragged the book, keep their position.
+      if (this.userPlaced) return;
       // Use getBoundingClientRect() (transformed visual size) so the initial
       // position accounts for the open/closed scale. offsetHeight ignores
       // CSS transforms and would place a scaled-down closed book too high,
